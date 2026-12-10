@@ -1,0 +1,22 @@
+# Seguridad
+
+## Versiones con soporte
+
+Solo la última versión publicada recibe correcciones. Si usas una anterior, actualiza antes de reportar.
+
+## Cómo reportar una vulnerabilidad
+
+**No abras un issue público.** Usa la opción *Report a vulnerability* de la pestaña *Security* de este repositorio (GitHub Private Vulnerability Reporting). Incluye la versión de Cabrestero, la versión de Claude Code, tu sistema operativo, cómo reproducirlo y qué impacto tiene.
+
+Respondo en un plazo de 7 días. Si se confirma, publico una versión corregida y lo anoto en el `CHANGELOG.md`.
+
+## Qué cuenta como vulnerabilidad
+
+- Que el Guardián deje pasar un `Read` o un `Grep` sobre un archivo que su lista marca como sensible.
+- Que el plugin use la red, escriba archivos o lance procesos que no estén en [PERMISOS.md](PERMISOS.md).
+- Cualquier forma de hacer que el plugin ejecute código de un tercero.
+
+## Qué no cuenta
+
+- Los rodeos que el README ya declara fuera de alcance, como un script que abre el archivo por su cuenta o un `grep -r` sobre una carpeta completa. Si tienes una idea para cubrirlos mejor, abre un issue normal.
+- Los falsos positivos, como un comando que pide confirmación sin necesidad: repórtalos como un issue normal.
