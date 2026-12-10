@@ -1,0 +1,61 @@
+# Pruebas del Guardián en Linux, Windows y macOS, chequeo de cero red y
+# validación oficial del plugin con Claude Code.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Solo lectura: este workflow no publica nada.
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Pruebas
+        run: node --test test/guardian.test.mjs
+
+      - name: Cero red
+        run: node .github/scripts/verificar-sin-red.mjs
+
+  validar-plugin:
+    name: Validar plugin y marketplace
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Instalar Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.337
+
+      - name: Validar plugin
+        run: claude plugin validate . --strict
+
+      - name: Validar marketplace
+        run: claude plugin validate .claude-plugin/marketplace.json --strict
