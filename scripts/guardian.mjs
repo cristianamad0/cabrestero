@@ -4,17 +4,22 @@
 // Bash y PowerShell, y le pasa por stdin un JSON con la herramienta y su
 // entrada (ruta o comando).
 //
-// - Si la llamada toca un archivo que suele tener secretos, responde por
-//   stdout con la decisión en el formato oficial: "deny" (bloquea) o "ask"
-//   (te pide confirmación).
-// - Si no, termina sin imprimir nada y Claude Code sigue con su flujo normal.
+// - Si la llamada toca un archivo que suele tener secretos, o un comando
+//   puede mostrar variables de entorno con secretos, responde por stdout con
+//   "ask": Claude Code te muestra el motivo y tú decides si sigue.
+// - En modo estricto, Read y Grep sobre esos archivos se bloquean ("deny").
+// - Si no hay nada que revisar, termina sin imprimir nada y Claude Code
+//   sigue con su flujo normal.
 // - Si algo falla, escribe el error en stderr y sale con código 1: Claude Code
 //   muestra el aviso "hook failed" y deja pasar la llamada.
 //
-// No importa ningún módulo, no abre archivos, no usa la red y no lanza
-// procesos. Solo lee stdin y escribe stdout o stderr.
+// Lee dos variables de entorno: CABRESTERO_GUARDIAN (apagado para
+// desactivarlo) y CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO (la opción del plugin).
+//
+// No importa ningún módulo de Node, no abre archivos, no usa la red y no
+// lanza procesos. Solo lee stdin y escribe stdout o stderr.
 
-import { evaluar, salidaHook } from './guardian-reglas.mjs';
+import { evaluar, leerOpciones, salidaHook } from './guardian-reglas.mjs';
 
 async function leerEntrada() {
   const partes = [];
@@ -24,7 +29,9 @@ async function leerEntrada() {
 
 try {
   const texto = await leerEntrada();
-  const resultado = evaluar(JSON.parse(texto));
+  const opciones = leerOpciones(process.env);
+  const entrada = JSON.parse(texto);
+  const resultado = opciones.apagado ? null : evaluar(entrada, opciones);
   if (resultado) process.stdout.write(JSON.stringify(salidaHook(resultado)));
   process.exitCode = 0;
 } catch (error) {

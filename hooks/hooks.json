@@ -1,5 +1,5 @@
 {
-  "description": "Guardián de Cabrestero: revisa cada Read, Write, Edit, Grep, Bash y PowerShell antes de que corra. Bloquea leer archivos con secretos y pide confirmación para escribirlos o nombrarlos en un comando. No usa la red.",
+  "description": "Guardián de Cabrestero: revisa cada Read, Write, Edit, Grep, Bash y PowerShell antes de que corra. Te pregunta si Claude va a tocar archivos con secretos o volcar variables de entorno; en modo estricto bloquea leerlos. No usa la red.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,7 +8,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/guardian.mjs"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/guardian.mjs"
+            ],
             "timeout": 10,
             "statusMessage": "Cabrestero · Guardián revisando"
           }
