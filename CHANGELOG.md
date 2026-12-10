@@ -4,7 +4,13 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
-## [0.3.0] - Sin publicar
+## [Sin publicar]
+
+### Cambiado
+
+- **Mensajes más cortos.** En la primera prueba en la app de escritorio, el aviso del Guardián no cabía en la ventana de permisos y había que desplazarse para leer cómo apagarlo. Ahora cada aviso dice primero qué encontró y por qué importa, y cabe en unas tres líneas. Una prueba falla si un aviso pasa de 240 caracteres.
+
+## [0.3.0] - 2026-12-10
 
 ### Agregado
 
