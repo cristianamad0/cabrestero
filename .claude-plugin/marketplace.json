@@ -9,9 +9,14 @@
     {
       "name": "cabrestero",
       "source": "./",
-      "description": "Guardián de secretos para Claude Code: bloquea leer .env, llaves privadas y credenciales, y pide confirmación antes de escribirlos. Sin telemetría y sin llamadas de red.",
+      "description": "Guardián de secretos para Claude Code: te pregunta antes de que Claude lea, busque o escriba .env, llaves privadas y credenciales, o vuelque variables de entorno. Modo estricto opcional. Sin telemetría y sin llamadas de red.",
       "category": "security",
-      "tags": ["seguridad", "security", "hooks", "español"]
+      "tags": [
+        "seguridad",
+        "security",
+        "hooks",
+        "español"
+      ]
     }
   ]
 }

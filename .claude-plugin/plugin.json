@@ -1,8 +1,8 @@
 {
   "name": "cabrestero",
   "displayName": "Cabrestero",
-  "version": "0.1.0",
-  "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: bloquea que Claude lea archivos con secretos (.env, llaves privadas, carpetas de credenciales) y pide confirmación antes de escribirlos. Sin telemetría y sin llamadas de red.",
+  "version": "0.2.0",
+  "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: te pregunta antes de que Claude lea, busque o escriba archivos con secretos (.env, llaves privadas, carpetas de credenciales) o vuelque variables de entorno. Modo estricto opcional. Sin telemetría y sin llamadas de red.",
   "author": {
     "name": "Cristian Amado",
     "url": "https://github.com/cristianamad0"
@@ -10,5 +10,20 @@
   "homepage": "https://github.com/cristianamad0/cabrestero#readme",
   "repository": "https://github.com/cristianamad0/cabrestero",
   "license": "MIT",
-  "keywords": ["seguridad", "security", "hooks", "secrets", "español", "spanish"]
+  "keywords": [
+    "seguridad",
+    "security",
+    "hooks",
+    "secrets",
+    "español",
+    "spanish"
+  ],
+  "userConfig": {
+    "modo_estricto": {
+      "type": "boolean",
+      "title": "Modo estricto",
+      "description": "Si lo activas, el Guardián bloquea que Claude lea o busque en archivos con secretos en vez de preguntarte. Escribirlos y los comandos siguen pidiendo confirmación.",
+      "default": false
+    }
+  }
 }
