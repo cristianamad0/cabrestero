@@ -6,6 +6,13 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
+### Agregado
+
+- Ícono propio (`assets/icono.png`, con su fuente `assets/icono.svg`): un escudo con cerradura frente al sol de los Llanos.
+- Enlaces de documentación, soporte, privacidad y licencia en el manifiesto, para el directorio de plugins de Claude.
+- [PRIVACIDAD.md](PRIVACIDAD.md): Cabrestero no recopila, no guarda y no envía datos.
+- El manifiesto declara que el plugin no se conecta a ningún servidor (`"network": { "hosts": [] }`).
+
 ### Cambiado
 
 - **Mensajes más cortos.** En la primera prueba en la app de escritorio, el aviso del Guardián no cabía en la ventana de permisos y había que desplazarse para leer cómo apagarlo. Ahora cada aviso dice primero qué encontró y por qué importa, y cabe en unas tres líneas. Una prueba falla si un aviso pasa de 240 caracteres.

@@ -136,7 +136,8 @@ Y una regla de oro: no le pegues secretos a Claude en el chat. Lo que entra a la
 
 ## Transparencia
 
-- [PERMISOS.md](PERMISOS.md) dice qué lee, qué escribe y qué ejecuta cada pieza.
+- [PERMISOS.md](PERMISOS.md) dice qué lee, qué escribe y qué ejecuta cada pieza, y [PRIVACIDAD.md](PRIVACIDAD.md) qué pasa con tus datos: nada sale de tu equipo.
+- El manifiesto declara que el plugin no se conecta a ningún servidor (`"network": { "hosts": [] }`), y `claude plugin validate` lo muestra.
 - El código que corre en tu equipo no importa ningún módulo de Node. El CI falla si eso cambia o si aparece algo que pueda usar la red ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
 - Cada versión anota en el [CHANGELOG](CHANGELOG.md) qué permisos cambiaron.
 
