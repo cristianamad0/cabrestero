@@ -4,7 +4,7 @@ Cabrestero no recopila, no guarda y no envía datos personales ni de uso.
 
 ## Qué datos toca
 
-- El Guardián recibe de Claude Code, por la entrada estándar, los datos de cada llamada de herramienta que revisa: el nombre de la herramienta, la ruta del archivo, el comando o el texto que Claude va a escribir. Los revisa en memoria mientras corre el hook, que termina en milisegundos.
+- El Guardián recibe de Claude Code, por la entrada estándar, los datos de cada llamada de herramienta que revisa (el nombre de la herramienta, la ruta del archivo, el comando o el texto que Claude va a escribir) y el texto de cada mensaje que envías. Los revisa en memoria mientras corre el hook, que termina en milisegundos.
 - No guarda nada en disco, no lleva registros y no abre ningún archivo. [PERMISOS.md](PERMISOS.md) detalla qué lee cada pieza.
 - Si encuentra una clave, su aviso muestra solo el comienzo y el largo, no la clave completa.
 
@@ -16,7 +16,7 @@ Cabrestero no recopila, no guarda y no envía datos personales ni de uso.
 
 ## Configuración
 
-Las opciones del plugin (`modo_estricto` y `revisar_claves`) las guarda Claude Code en tu `settings.json`. Cabrestero no las copia a ningún otro lado.
+Las opciones del plugin (`modo_estricto`, `revisar_claves` y `revisar_mensajes`) las guarda Claude Code en tu `settings.json`. Cabrestero no las copia a ningún otro lado.
 
 ## Lo que no depende de Cabrestero
 

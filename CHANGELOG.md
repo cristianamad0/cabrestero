@@ -8,6 +8,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- **Claves que pegas en el chat.** Si envías un mensaje con una clave real de formato conocido, el Guardián lo detiene antes de que llegue a Claude y te pide quitarla. El aviso no repite el mensaje ni la clave. Opción `revisar_mensajes`, encendida por defecto.
 - Ícono propio (`assets/icono.png`, con su fuente `assets/icono.svg`): un escudo con cerradura frente al sol de los Llanos.
 - Enlaces de documentación, soporte, privacidad y licencia en el manifiesto, para el directorio de plugins de Claude.
 - [PRIVACIDAD.md](PRIVACIDAD.md): Cabrestero no recopila, no guarda y no envía datos.
@@ -16,6 +17,11 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Cambiado
 
 - **Mensajes más cortos.** En la primera prueba en la app de escritorio, el aviso del Guardián no cabía en la ventana de permisos y había que desplazarse para leer cómo apagarlo. Ahora cada aviso dice primero qué encontró y por qué importa, y cabe en unas tres líneas. Una prueba falla si un aviso pasa de 240 caracteres.
+
+### Permisos
+
+- **Nuevo:** el Guardián también corre cada vez que envías un mensaje (hook `UserPromptSubmit`) y revisa en memoria su texto. No lo guarda ni lo envía.
+- **Nuevo:** lee la variable `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES` y Claude Code guarda la opción `revisar_mensajes` en tu `settings.json`.
 
 ## [0.3.0] - 2026-12-10
 
