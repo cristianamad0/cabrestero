@@ -1,8 +1,8 @@
 {
   "name": "cabrestero",
   "displayName": "Cabrestero",
-  "version": "0.2.0",
-  "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: te pregunta antes de que Claude lea, busque o escriba archivos con secretos (.env, llaves privadas, carpetas de credenciales) o vuelque variables de entorno. Modo estricto opcional. Sin telemetría y sin llamadas de red.",
+  "version": "0.3.0",
+  "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: te pregunta antes de que Claude lea, busque o escriba archivos con secretos (.env, llaves privadas, carpetas de credenciales), vuelque variables de entorno o deje una clave real (GitHub, AWS, Stripe, Wompi, Mercado Pago...) escrita en tu código. Modo estricto opcional. Sin telemetría y sin llamadas de red.",
   "author": {
     "name": "Cristian Amado",
     "url": "https://github.com/cristianamad0"
@@ -24,6 +24,12 @@
       "title": "Modo estricto",
       "description": "Si lo activas, el Guardián bloquea que Claude lea o busque en archivos con secretos en vez de preguntarte. Escribirlos y los comandos siguen pidiendo confirmación.",
       "default": false
+    },
+    "revisar_claves": {
+      "type": "boolean",
+      "title": "Revisar claves en lo que Claude escribe",
+      "description": "Si está activa, el Guardián te pregunta antes de que Claude escriba en un archivo algo con formato de clave real (tokens de GitHub, llaves privadas, claves de producción de Stripe, Wompi o Mercado Pago...). No mira claves de prueba ni públicas.",
+      "default": true
     }
   }
 }

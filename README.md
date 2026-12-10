@@ -6,7 +6,7 @@ Plugin de Claude Code en español, enfocado en seguridad y transparencia. Sin te
 
 En los Llanos, el cabrestero es el llanero que va al frente de la punta de ganado y la guía por el camino. Este plugin cumple ese papel dentro de Claude Code: revisa cada acción delicada antes de que ocurra, te dice qué encontró y te deja decidir.
 
-> **Estado:** versión 0.2.0. Incluye el primer módulo, el **Guardián**. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** versión 0.3.0. Incluye el primer módulo, el **Guardián**. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
 
 ## Por qué Cabrestero
 
@@ -14,11 +14,11 @@ Antes de escribir código revisamos qué critican los usuarios de otros plugins 
 
 | Lo que se suele criticar | Cómo lo resuelve Cabrestero |
 | --- | --- |
-| Avisos por todo, hasta al escribir un Markdown | Solo interviene con archivos que suelen tener secretos y con volcados de variables de entorno. Las pruebas incluyen los archivos y comandos normales que no deben generar avisos |
+| Avisos por todo, hasta al escribir un Markdown | Solo interviene con archivos que suelen tener secretos, con volcados de variables de entorno y con claves que tienen un formato conocido. No adivina por "entropía". Las pruebas incluyen los archivos, comandos y textos normales que no deben generar avisos |
 | Avisos que no dicen de qué plugin vienen ni cómo quitarlos | Cada mensaje empieza con "Cabrestero · Guardián (plugin)" y dice cómo desactivarlo |
 | Reglas imposibles de saltar, que terminan desactivadas | Por defecto **te pregunta** y tú decides. El bloqueo total es opcional (modo estricto) |
 | Dependencias de Python, cuentas en la nube o datos enviados a un servidor | Solo necesita Node.js. Todo corre en tu equipo, sin cuenta y sin red. El CI lo prueba en Windows, macOS y Linux |
-| Cientos de reglas que nadie puede auditar | Dos archivos de código, y lo que hace cada pieza está en [PERMISOS.md](PERMISOS.md) |
+| Cientos de reglas que nadie puede auditar | Tres archivos de código, y lo que hace cada pieza está en [PERMISOS.md](PERMISOS.md) |
 
 ## Qué protege y qué no protege
 
@@ -28,6 +28,7 @@ Cabrestero reduce el riesgo; no lo elimina. Antes de instalarlo, revisa qué hac
 | --- | --- |
 | Te pregunta antes de que Claude lea, busque o escriba archivos `.env`, llaves privadas, certificados y carpetas de credenciales | Borra de la conversación un secreto que ya esté en ella: si tú lo pegaste o Claude lo escribió, Claude ya lo conoce |
 | Te pregunta antes de un comando que nombre esos archivos o que pueda mostrar variables de entorno con secretos (`printenv`, `env`, `echo $API_KEY`, `docker compose config`) | Frena a quien rodee los filtros a propósito, por ejemplo con un script que abra el archivo sin nombrarlo, ni revisa las búsquedas sobre una carpeta completa |
+| Te pregunta antes de que Claude escriba en un archivo una clave real con formato conocido: GitHub, AWS, Stripe, OpenAI, Anthropic, Slack, npm, Wompi, Mercado Pago, llaves privadas y otras | Reconoce cualquier secreto: contraseñas sueltas, claves sin prefijo propio o claves dentro de comandos de Bash pasan sin aviso |
 | En modo estricto, bloquea que Claude lea o busque en esos archivos | Reemplaza el sandbox de Claude Code, un contenedor ni una máquina virtual |
 | Explica cada aviso en español, con el archivo y el motivo | Protege contra fallas del propio Claude Code ni de otros plugins instalados |
 | No envía datos a ningún lado: no tiene telemetría ni hace llamadas de red, y el CI lo verifica en cada cambio | Interviene si Node.js no está instalado o el hook falla: en ese caso Claude Code deja pasar la acción y muestra el aviso `hook failed` |
@@ -41,9 +42,9 @@ En Claude Code:
 /plugin install cabrestero@cabrestero
 ```
 
-Requisitos: Node.js 20 o superior en el `PATH`, porque el Guardián corre con `node`. El plugin pasa `claude plugin validate --strict` con Claude Code 2.1.337 y 2.1.341.
+Requisitos: Node.js 20 o superior en el `PATH`, porque el Guardián corre con `node`. El plugin pasa `claude plugin validate --strict` con Claude Code 2.1.337 y 2.1.345.
 
-Antes de instalar puedes leer todo lo que corre en tu equipo: `hooks/hooks.json` y los dos archivos de `scripts/`.
+Antes de instalar puedes leer todo lo que corre en tu equipo: `hooks/hooks.json` y los tres archivos de `scripts/`.
 
 **Actualizar** desde una versión anterior: en la app de escritorio, abre Configuración → Plugins → Cabrestero → **Actualizar**. Desde la terminal:
 
@@ -61,7 +62,7 @@ Corre antes de cada llamada a estas herramientas y decide así:
 | Herramienta | Si la llamada toca algo sensible | En modo estricto |
 | --- | --- | --- |
 | `Read`, `Grep` | Te pregunta si sigue | Lo bloquea y le explica el motivo a Claude |
-| `Write`, `Edit` | Te pregunta si sigue | Te pregunta si sigue |
+| `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | Te pregunta si sigue, por el archivo o por una clave real en el texto | Te pregunta si sigue |
 | `Bash`, `PowerShell` | Te pregunta si sigue | Te pregunta si sigue |
 | `Glob` y las demás | No interviene. `Glob` solo lista nombres; no lee contenido | No interviene |
 
@@ -81,11 +82,30 @@ Esto es lo que ves cuando Claude quiere leer un `.env`:
 
 Reconoce rutas de Linux, macOS y Windows, sin importar mayúsculas.
 
+### Claves en lo que Claude escribe
+
+Además de mirar la ruta, el Guardián revisa el texto que Claude va a escribir y te pregunta si encuentra una clave real. Así una clave no termina escrita en tu código y, de ahí, en git.
+
+> Cabrestero · Guardián (plugin): Claude quiere escribir en config.js algo que parece una clave real: una clave secreta de Stripe de producción (sk_live_…, 32 caracteres, línea 3). Si queda en el archivo puede terminar en git, en un respaldo o en una captura de pantalla; lo recomendable es leerla de una variable de entorno o de un gestor de secretos. ¿Lo permites? …
+
+El mensaje muestra solo el comienzo de la clave y su largo, nunca la clave completa.
+
+**Formatos que reconoce:** llaves privadas (`-----BEGIN … PRIVATE KEY-----`), claves de acceso de AWS, tokens de GitHub, GitLab, Slack, npm, PyPI y Hugging Face, webhooks de Slack, claves secretas de Stripe en producción, claves de OpenAI, Anthropic y SendGrid, tokens de bots de Telegram, llaves privadas y secretos de Wompi en producción y access tokens de Mercado Pago.
+
+**Para no avisar de más:**
+
+- Solo reconoce formatos con un prefijo propio; no adivina por lo aleatorio que se ve un texto.
+- No marca claves de prueba (`sk_test_`, `prv_test_`) ni claves públicas (`pub_prod_` de Wompi o las `AIza…` de Google, que suelen ir en el frontend).
+- Ignora valores de ejemplo como `EXAMPLE` o `xxxxxx`.
+- En `Edit`, no pregunta por una clave que ya estaba en el texto que se reemplaza.
+
 **Falso positivo conocido:** un comando como `echo ".env" >> .gitignore` también pregunta, porque nombra `.env`. Es intencional: es preferible preguntar de más que de menos.
 
 ### Configuración
 
-- **Modo estricto:** en Claude Code, corre `/plugin configure cabrestero@cabrestero` y activa **Modo estricto**.
+- **Opciones:** en Claude Code, abre `/config` o corre `/plugin configure cabrestero@cabrestero`.
+  - **Modo estricto** (apagado por defecto): bloquea leer y buscar en archivos sensibles en vez de preguntar.
+  - **Revisar claves en lo que Claude escribe** (encendido por defecto): apágalo si no quieres la revisión de claves.
 - **Apagarlo por una sesión:** abre Claude Code con la variable `CABRESTERO_GUARDIAN=apagado`.
 - **Apagarlo del todo:** desactiva el plugin en `/plugin`.
 
@@ -145,4 +165,4 @@ claude --plugin-dir .                       # probarlo sin instalar
 
 ## In English
 
-Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`.
+Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It also asks before Claude writes a real key with a known format (GitHub, AWS, Stripe live, OpenAI, Anthropic, Slack, Wompi, Mercado Pago, private keys...) into a file, showing only the key's prefix and length; test keys, public keys and placeholders are ignored. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`.

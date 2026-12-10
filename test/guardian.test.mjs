@@ -12,6 +12,7 @@ import {
   buscarVariables,
   leerOpciones,
 } from '../scripts/guardian-reglas.mjs';
+import { buscarClave } from '../scripts/claves.mjs';
 
 const GUARDIAN = fileURLToPath(new URL('../scripts/guardian.mjs', import.meta.url));
 
@@ -26,6 +27,44 @@ const llamada = (tool_name, tool_input) => ({
 const decision = (tool_name, tool_input, opciones) =>
   evaluar(llamada(tool_name, tool_input), opciones)?.decision ?? null;
 const ESTRICTO = { estricto: true };
+
+// Claves falsas con el formato de claves reales. Se arman en tiempo de
+// ejecución, a partir de pedazos, para que el código fuente nunca tenga una
+// cadena con forma de clave: así ni el escaneo de secretos de GitHub ni
+// otras herramientas la confunden con una real.
+function relleno(n, alfabeto = 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU1vW') {
+  let x = 7;
+  let r = '';
+  for (let i = 0; i < n; i++) {
+    x = (x * 31 + 17) % 9973;
+    r += alfabeto[x % alfabeto.length];
+  }
+  return r;
+}
+const HEX = '0123456789abcdef';
+const CLAVES = {
+  github: ['gh', 'p_', relleno(36)].join(''),
+  githubFino: ['github', '_pat_', relleno(82)].join(''),
+  aws: ['AK', 'IA', relleno(16, 'QWERTYUPASDFGHJKLZXCVBNM234567')].join(''),
+  llavePrivada: ['-----BEGIN RSA ', 'PRIVATE KEY-----\n', relleno(64), '\n-----END RSA ', 'PRIVATE KEY-----'].join(''),
+  stripe: ['sk', '_live_', relleno(24)].join(''),
+  openai: ['sk-', 'proj-', relleno(40)].join(''),
+  anthropic: ['sk-ant-', 'api03-', relleno(60)].join(''),
+  slack: ['xox', 'b-', '1234567890', '-', relleno(24)].join(''),
+  npm: ['np', 'm_', relleno(36)].join(''),
+  telegram: ['123456789', ':AA', relleno(33)].join(''),
+  wompiPrivada: ['prv', '_prod_', relleno(32)].join(''),
+  wompiIntegridad: ['prod', '_integrity_', relleno(32)].join(''),
+  mercadoPago: ['APP', '_USR-', '1585551492', '-', '030918', '-', relleno(32, HEX), '-', '2880736'].join(''),
+};
+const NO_SON_CLAVES = {
+  stripePrueba: ['sk', '_test_', relleno(24)].join(''),
+  wompiPrueba: ['prv', '_test_', relleno(32)].join(''),
+  wompiPublica: ['pub', '_prod_', relleno(32)].join(''),
+  google: ['AI', 'za', relleno(35)].join(''),
+  awsDocumentacion: ['AK', 'IA', 'IOSFODNN7', 'EXAMPLE'].join(''),
+  relleno: ['gh', 'p_', 'x'.repeat(36)].join(''),
+};
 
 test('Read: pregunta por archivos .env y deja pasar las plantillas', () => {
   for (const file_path of [
@@ -184,6 +223,114 @@ test('PowerShell: misma regla que Bash', () => {
   assert.equal(decision('PowerShell', { command: 'Get-ChildItem src' }), null);
 });
 
+test('Claves: reconoce formatos de claves reales', () => {
+  for (const [nombre, clave] of Object.entries(CLAVES)) {
+    const hallazgo = buscarClave(`const valor = "${clave}";`);
+    assert.ok(hallazgo, nombre);
+    assert.ok(!hallazgo.muestra.includes(clave), `${nombre}: la muestra no debe revelar la clave`);
+  }
+  assert.equal(buscarClave(CLAVES.github).muestra, 'ghp_…');
+  assert.equal(buscarClave(CLAVES.github).largo, 40);
+  assert.equal(buscarClave(CLAVES.llavePrivada).muestra, '-----BEGIN RSA PRIVATE KEY-----');
+  assert.equal(buscarClave(CLAVES.llavePrivada).largo, null);
+  // Llave dentro de un JSON, con los saltos de línea escritos como \n.
+  const json = JSON.stringify({ private_key: ['-----BEGIN ', 'PRIVATE KEY-----\n', relleno(64), '\n'].join('') });
+  assert.equal(buscarClave(json)?.muestra, '-----BEGIN PRIVATE KEY-----');
+  // Llave cifrada con encabezados PEM.
+  const cifrada = ['-----BEGIN RSA ', 'PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,AB12\n\n', relleno(64)].join('');
+  assert.equal(buscarClave(cifrada)?.nombre, 'una llave privada');
+  assert.match(buscarClave(CLAVES.wompiIntegridad).muestra, /^prod_integrity_…/);
+  assert.match(buscarClave(CLAVES.mercadoPago).nombre, /Mercado Pago/);
+});
+
+test('Claves: no marca claves de prueba, públicas, de ejemplo ni código normal', () => {
+  for (const [nombre, texto] of Object.entries(NO_SON_CLAVES)) {
+    assert.equal(buscarClave(`const valor = "${texto}";`), null, nombre);
+  }
+  for (const texto of [
+    'const token = process.env.GITHUB_TOKEN;',
+    'STRIPE_SECRET_KEY=',
+    'const clave = leerClave("wompi");',
+    '-----BEGIN PUBLIC KEY-----',
+    "if (pem.startsWith('-----BEGIN PRIVATE KEY-----')) leer(pem);",
+    ['-----BEGIN RSA ', 'PRIVATE KEY-----\n...\n-----END RSA ', 'PRIVATE KEY-----'].join(''),
+    'git checkout -b feature/sk_live_mode',
+    '',
+  ]) {
+    assert.equal(buscarClave(texto), null, texto);
+  }
+  assert.equal(buscarClave(undefined), null);
+});
+
+test('Claves: Write pregunta, dice la línea y no repite la clave', () => {
+  const content = ['// pagos', 'export const config = {', `  llave: '${CLAVES.stripe}',`, '};'].join('\n');
+  const r = evaluar(llamada('Write', { file_path: '/home/ana/proyecto/src/config.js', content }));
+  assert.equal(r.decision, 'ask');
+  assert.match(r.motivo, /^Cabrestero · Guardián \(plugin\): Claude quiere escribir en config\.js algo que parece una clave real/);
+  assert.match(r.motivo, /una clave secreta de Stripe de producción \(sk_live_…, 32 caracteres, línea 3\)\./);
+  assert.match(r.motivo, /variable de entorno o de un gestor de secretos/);
+  assert.match(r.motivo, /Revisar claves en lo que Claude escribe/);
+  assert.ok(!r.motivo.includes(CLAVES.stripe));
+});
+
+test('Claves: cuenta cuántas encontró y avisa en archivos de ejemplo', () => {
+  const content = `A=${CLAVES.github}\nB=${CLAVES.aws}\nC=${CLAVES.npm}\n`;
+  const r = evaluar(llamada('Write', { file_path: 'C:\\proyecto\\.env.example', content }));
+  assert.equal(r.decision, 'ask');
+  assert.match(r.motivo, /en \.env\.example algo que parece una clave real: un token de GitHub .* y 2 más\./);
+  assert.match(r.motivo, /suelen subirse a git/);
+  assert.match(r.motivo, /valor vacío o de ejemplo/);
+});
+
+test('Claves: Edit solo pregunta por claves nuevas', () => {
+  const ruta = '/home/ana/proyecto/src/app.js';
+  const antes = `const k = '${CLAVES.openai}';`;
+  assert.equal(
+    decision('Edit', { file_path: ruta, old_string: antes, new_string: `${antes}\nconst otra = 1;` }),
+    null,
+    'la clave ya estaba en el archivo',
+  );
+  assert.equal(
+    decision('Edit', { file_path: ruta, old_string: 'const k = 1;', new_string: `const k = '${CLAVES.anthropic}';` }),
+    'ask',
+  );
+  const r = evaluar(llamada('Edit', { file_path: ruta, old_string: 'a', new_string: CLAVES.slack }));
+  assert.doesNotMatch(r.motivo, /línea/);
+});
+
+test('Claves: también revisa MultiEdit y NotebookEdit', () => {
+  assert.equal(
+    decision('MultiEdit', {
+      file_path: '/home/ana/proyecto/bot.py',
+      edits: [
+        { old_string: 'a', new_string: 'b' },
+        { old_string: 'TOKEN = None', new_string: `TOKEN = "${CLAVES.telegram}"` },
+      ],
+    }),
+    'ask',
+  );
+  assert.equal(
+    decision('NotebookEdit', {
+      notebook_path: '/home/ana/proyecto/analisis.ipynb',
+      new_source: `mp = Cliente("${CLAVES.mercadoPago}")`,
+    }),
+    'ask',
+  );
+  assert.equal(decision('MultiEdit', { file_path: '/a/b.py', edits: 'raro' }), null);
+  assert.equal(decision('NotebookEdit', { notebook_path: '/a/b.ipynb', new_source: 'print(1)' }), null);
+});
+
+test('Claves: se puede apagar y el modo estricto no cambia nada', () => {
+  const entrada = { file_path: '/home/ana/proyecto/src/a.js', content: CLAVES.github };
+  assert.equal(decision('Write', entrada, { revisarClaves: false }), null);
+  assert.equal(decision('Write', entrada, ESTRICTO), 'ask');
+  // Un .env sigue preguntando por la ruta aunque la revisión de claves esté apagada.
+  assert.equal(
+    decision('Write', { file_path: '/home/ana/proyecto/.env', content: CLAVES.github }, { revisarClaves: false }),
+    'ask',
+  );
+});
+
 test('No interviene en otras herramientas ni con entradas raras', () => {
   assert.equal(decision('Glob', { pattern: '**/.env' }), null);
   assert.equal(decision('WebFetch', { url: 'https://example.com/.env' }), null);
@@ -222,12 +369,15 @@ test('rutaSensible, buscarSensible y buscarVariables devuelven qué coincidió',
   assert.equal(rutaSensible(undefined), null);
 });
 
-test('leerOpciones: interruptor y modo estricto', () => {
-  assert.deepEqual(leerOpciones({}), { apagado: false, estricto: false });
-  assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'apagado' }), { apagado: true, estricto: false });
-  assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'OFF' }), { apagado: true, estricto: false });
-  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: 'true' }), { apagado: false, estricto: true });
-  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: 'false' }), { apagado: false, estricto: false });
+test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
+  const base = { apagado: false, estricto: false, revisarClaves: true };
+  assert.deepEqual(leerOpciones({}), base);
+  assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'apagado' }), { ...base, apagado: true });
+  assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'OFF' }), { ...base, apagado: true });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: 'true' }), { ...base, estricto: true });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: 'false' }), base);
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'false' }), { ...base, revisarClaves: false });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'true' }), base);
 });
 
 // Pruebas del script completo, como lo ejecuta Claude Code.
@@ -235,7 +385,13 @@ const correr = (entrada, env = {}) =>
   spawnSync(process.execPath, [GUARDIAN], {
     input: entrada,
     encoding: 'utf8',
-    env: { ...process.env, CABRESTERO_GUARDIAN: '', CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: '', ...env },
+    env: {
+      ...process.env,
+      CABRESTERO_GUARDIAN: '',
+      CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: '',
+      CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: '',
+      ...env,
+    },
   });
 const salida = (r) => JSON.parse(r.stdout).hookSpecificOutput;
 
@@ -274,4 +430,18 @@ test('Script: ante una entrada inválida avisa por stderr y sale con 1', () => {
   assert.equal(r.status, 1);
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /Cabrestero · Guardián no pudo revisar esta llamada/);
+});
+
+test('Script: pregunta por una clave en el código y respeta revisar_claves=false', () => {
+  const entrada = JSON.stringify(
+    llamada('Write', { file_path: '/home/ana/proyecto/src/pagos.js', content: `const llave = '${CLAVES.wompiPrivada}';` }),
+  );
+  const r = correr(entrada);
+  assert.equal(r.status, 0);
+  assert.equal(salida(r).permissionDecision, 'ask');
+  assert.ok(!r.stdout.includes(CLAVES.wompiPrivada), 'la salida no debe repetir la clave');
+
+  const apagada = correr(entrada, { CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'false' });
+  assert.equal(apagada.status, 0);
+  assert.equal(apagada.stdout, '');
 });
