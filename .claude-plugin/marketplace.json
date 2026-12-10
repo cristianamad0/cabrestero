@@ -1,0 +1,17 @@
+{
+  "name": "cabrestero",
+  "description": "Marketplace de Cabrestero: plugins de Claude Code en español, enfocados en seguridad y transparencia.",
+  "owner": {
+    "name": "Cristian Amado",
+    "url": "https://github.com/cristianamad0"
+  },
+  "plugins": [
+    {
+      "name": "cabrestero",
+      "source": "./",
+      "description": "Guardián de secretos para Claude Code: bloquea leer .env, llaves privadas y credenciales, y pide confirmación antes de escribirlos. Sin telemetría y sin llamadas de red.",
+      "category": "security",
+      "tags": ["seguridad", "security", "hooks", "español"]
+    }
+  ]
+}

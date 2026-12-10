@@ -1,0 +1,14 @@
+{
+  "name": "cabrestero",
+  "displayName": "Cabrestero",
+  "version": "0.1.0",
+  "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: bloquea que Claude lea archivos con secretos (.env, llaves privadas, carpetas de credenciales) y pide confirmación antes de escribirlos. Sin telemetría y sin llamadas de red.",
+  "author": {
+    "name": "Cristian Amado",
+    "url": "https://github.com/cristianamad0"
+  },
+  "homepage": "https://github.com/cristianamad0/cabrestero#readme",
+  "repository": "https://github.com/cristianamad0/cabrestero",
+  "license": "MIT",
+  "keywords": ["seguridad", "security", "hooks", "secrets", "español", "spanish"]
+}
