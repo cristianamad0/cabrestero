@@ -4,6 +4,22 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
+## [0.3.0] - Sin publicar
+
+### Agregado
+
+- **Claves en lo que Claude escribe.** Antes de `Write`, `Edit`, `MultiEdit` y `NotebookEdit`, el Guardián revisa el texto nuevo y te pregunta si encuentra una clave real con formato conocido: llaves privadas, AWS, GitHub, GitLab, Slack, Stripe en producción, OpenAI, Anthropic, npm, PyPI, Hugging Face, SendGrid, Telegram, Wompi en producción y Mercado Pago.
+- El mensaje muestra solo el comienzo de la clave, su largo y, en `Write`, la línea. Nunca la clave completa.
+- No marca claves de prueba, claves públicas ni valores de ejemplo, y en `Edit` no pregunta por claves que ya estaban en el archivo.
+- Opción `revisar_claves`, encendida por defecto, para apagar solo esta revisión.
+
+### Permisos
+
+- **Nuevo:** el Guardián revisa en memoria el texto que Claude va a escribir (`content`, `old_string`, `new_string`, `new_source`). No lo guarda ni lo envía.
+- **Nuevo:** también corre antes de `MultiEdit` y `NotebookEdit`.
+- **Nuevo:** lee la variable `CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES` y Claude Code guarda la opción `revisar_claves` en tu `settings.json`.
+- Sigue sin abrir archivos, sin escribir en disco, sin lanzar procesos y sin usar la red.
+
 ## [0.2.0] - 2026-12-10
 
 ### Cambiado

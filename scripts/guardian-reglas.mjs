@@ -1,12 +1,16 @@
 // Cabrestero · Guardián — reglas
 //
 // Decide si una llamada de herramienta toca un archivo que suele tener
-// secretos (.env, llaves privadas, carpetas de credenciales) o si un comando
-// puede mostrar variables de entorno con secretos.
+// secretos (.env, llaves privadas, carpetas de credenciales), si un comando
+// puede mostrar variables de entorno con secretos, o si Claude va a escribir
+// una clave real dentro de un archivo (ver claves.mjs).
 //
-// Este módulo es una función pura: no importa ningún módulo, no abre
-// archivos, no usa la red y no lanza procesos. Solo mira el texto de la
-// ruta o del comando que Claude Code le pasa.
+// Este módulo es una función pura: solo importa claves.mjs, del propio
+// plugin; no abre archivos, no usa la red y no lanza procesos. Solo mira el
+// texto de la ruta, del comando o de lo que Claude va a escribir, tal como
+// Claude Code se lo pasa.
+
+import { buscarClave } from './claves.mjs';
 
 // Plantillas que se suben al repositorio y no tienen secretos.
 const PLANTILLAS = new Set(['example', 'sample', 'template', 'dist', 'defaults']);
@@ -130,13 +134,71 @@ export function buscarVariables(comando) {
 
 const COMANDOS = new Set(['Bash', 'PowerShell']);
 const LECTURAS = new Set(['Read', 'Grep']);
+// MultiEdit solo existe en algunas versiones de Claude Code.
+const ESCRITURAS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const DESACTIVAR = 'Para apagarlo, desactiva el plugin Cabrestero en /plugin.';
+const DESACTIVAR_CLAVES =
+  'Si no quieres esta revisión, apaga la opción "Revisar claves en lo que Claude escribe" del plugin Cabrestero en /config.';
+
+/** Ruta del archivo que una herramienta de escritura va a cambiar. */
+function rutaDeEscritura(datos) {
+  return typeof datos.file_path === 'string' ? datos.file_path : datos.notebook_path;
+}
+
+/**
+ * Texto nuevo que una herramienta de escritura va a dejar en el archivo, y
+ * el texto que reemplaza (para no preguntar por claves que ya estaban).
+ */
+function textoDeEscritura(herramienta, datos) {
+  const texto = (v) => (typeof v === 'string' ? v : '');
+  if (herramienta === 'Write') return { nuevo: texto(datos.content), anterior: '' };
+  if (herramienta === 'Edit') return { nuevo: texto(datos.new_string), anterior: texto(datos.old_string) };
+  if (herramienta === 'NotebookEdit') return { nuevo: texto(datos.new_source), anterior: '' };
+  const cambios = Array.isArray(datos.edits) ? datos.edits.filter((e) => e && typeof e === 'object') : [];
+  return {
+    nuevo: cambios.map((e) => texto(e.new_string)).join('\n'),
+    anterior: cambios.map((e) => texto(e.old_string)).join('\n'),
+  };
+}
+
+/** Último tramo de una ruta, con barras de Windows o de Unix. */
+function nombreDeArchivo(ruta) {
+  const partes = String(ruta ?? '').split(/[\\/]/).filter(Boolean);
+  return partes.length ? partes[partes.length - 1] : 'el archivo';
+}
+
+function avisoDeClave(herramienta, datos) {
+  const ruta = rutaDeEscritura(datos);
+  const { nuevo, anterior } = textoDeEscritura(herramienta, datos);
+  const clave = buscarClave(nuevo, { ignorar: anterior });
+  if (!clave) return null;
+
+  const archivo = nombreDeArchivo(ruta);
+  const detalles = [clave.muestra];
+  if (clave.largo) detalles.push(`${clave.largo} caracteres`);
+  if (herramienta === 'Write') detalles.push(`línea ${clave.linea}`);
+  const mas = clave.total > 1 ? ` y ${clave.total - 1} más` : '';
+  // Las plantillas (.env.example...) no pasan por la regla de rutas sensibles.
+  const riesgo = /^\.env\.[\w-]+$/i.test(archivo)
+    ? 'Los archivos de ejemplo como este suelen subirse a git, así que la clave quedaría a la vista de quien vea el repositorio; ' +
+      'lo recomendable es dejar un valor vacío o de ejemplo.'
+    : 'Si queda en el archivo puede terminar en git, en un respaldo o en una captura de pantalla; ' +
+      'lo recomendable es leerla de una variable de entorno o de un gestor de secretos.';
+  return {
+    decision: 'ask',
+    motivo:
+      `Cabrestero · Guardián (plugin): Claude quiere escribir en ${archivo} algo que parece una clave real: ` +
+      `${clave.nombre} (${detalles.join(', ')})${mas}. ${riesgo} ¿Lo permites? ${DESACTIVAR_CLAVES}`,
+  };
+}
 
 /**
  * Evalúa la entrada de un hook PreToolUse.
  *
  * opciones.estricto: si es true, Read y Grep sobre archivos sensibles se
  * bloquean ("deny") en vez de preguntar ("ask").
+ * opciones.revisarClaves: si es false, no busca claves en lo que Claude va a
+ * escribir. Por defecto sí las busca.
  *
  * Devuelve null (el Guardián no interviene) o { decision, motivo }.
  */
@@ -147,7 +209,10 @@ export function evaluar(entrada, opciones = {}) {
   if (!datos || typeof datos !== 'object') return null;
 
   let hallazgo = null;
-  if (herramienta === 'Read' || herramienta === 'Write' || herramienta === 'Edit') {
+  if (ESCRITURAS.has(herramienta)) {
+    hallazgo = rutaSensible(rutaDeEscritura(datos));
+    if (!hallazgo) return opciones.revisarClaves === false ? null : avisoDeClave(herramienta, datos);
+  } else if (herramienta === 'Read') {
     hallazgo = rutaSensible(datos.file_path);
   } else if (herramienta === 'Grep') {
     hallazgo = rutaSensible(datos.path) || (datos.glob ? buscarSensible(datos.glob) : null);
@@ -176,10 +241,9 @@ export function evaluar(entrada, opciones = {}) {
   else if (COMANDOS.has(herramienta)) accion = `Este comando toca ${que}`;
   else accion = `Claude quiere escribir en ${que}`;
 
-  const consecuencia =
-    herramienta === 'Write' || herramienta === 'Edit'
-      ? 'Puede contener secretos.'
-      : 'Puede contener secretos y, si lo permites, el resultado entra a la conversación.';
+  const consecuencia = ESCRITURAS.has(herramienta)
+    ? 'Puede contener secretos.'
+    : 'Puede contener secretos y, si lo permites, el resultado entra a la conversación.';
 
   return {
     decision: 'ask',
@@ -203,9 +267,13 @@ export function salidaHook(resultado) {
  * - CABRESTERO_GUARDIAN=apagado (u off, 0, false): el Guardián no interviene.
  * - CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO=true: modo estricto, la opción
  *   "modo_estricto" que Claude Code guarda al configurar el plugin.
+ * - CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES=false: no buscar claves en lo que
+ *   Claude escribe (la opción "revisar_claves"). Sin valor, sí las busca.
  */
 export function leerOpciones(entorno = {}) {
-  const apagado = /^(apagado|off|0|false|no)$/i.test(String(entorno.CABRESTERO_GUARDIAN ?? '').trim());
-  const estricto = /^(true|1|si|sí|yes)$/i.test(String(entorno.CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO ?? '').trim());
-  return { apagado, estricto };
+  const valor = (nombre) => String(entorno[nombre] ?? '').trim();
+  const apagado = /^(apagado|off|0|false|no)$/i.test(valor('CABRESTERO_GUARDIAN'));
+  const estricto = /^(true|1|si|sí|yes)$/i.test(valor('CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO'));
+  const revisarClaves = !/^(apagado|off|0|false|no)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES'));
+  return { apagado, estricto, revisarClaves };
 }
