@@ -69,6 +69,9 @@ const FORMATOS = [
   },
 ];
 
+/** Nombres de todos los formatos, para revisar que tengan traducción. */
+export const NOMBRES_DE_FORMATOS = [...new Set(FORMATOS.map((f) => f.nombre))];
+
 // Valores de documentación o de relleno, no claves reales.
 const RELLENO = /example|sample|dummy|fake|placeholder|x{6,}|0{8,}|\*{4,}/i;
 

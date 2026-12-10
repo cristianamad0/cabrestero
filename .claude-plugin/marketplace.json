@@ -9,7 +9,7 @@
     {
       "name": "cabrestero",
       "source": "./",
-      "description": "Guardián de secretos para Claude Code: te pregunta antes de que Claude lea, busque o escriba .env, llaves privadas y credenciales, vuelque variables de entorno o deje una clave real escrita en tu código. Modo estricto opcional. Sin telemetría y sin llamadas de red.",
+      "description": "Guardián de secretos para Claude Code: te pregunta antes de que Claude lea, busque o escriba .env, llaves privadas y credenciales, vuelque variables de entorno o deje una clave real escrita en tu código, y detiene un mensaje tuyo que traiga una clave. Avisos en español o en inglés. Sin telemetría y sin llamadas de red.",
       "category": "security",
       "tags": [
         "seguridad",

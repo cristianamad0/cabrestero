@@ -12,8 +12,10 @@ import {
   buscarSensible,
   buscarVariables,
   leerOpciones,
+  NOMBRES_EN,
+  NOMBRES_DE_REGLAS,
 } from '../scripts/guardian-reglas.mjs';
-import { buscarClave } from '../scripts/claves.mjs';
+import { buscarClave, NOMBRES_DE_FORMATOS } from '../scripts/claves.mjs';
 
 const GUARDIAN = fileURLToPath(new URL('../scripts/guardian.mjs', import.meta.url));
 
@@ -378,7 +380,7 @@ test('rutaSensible, buscarSensible y buscarVariables devuelven qué coincidió',
 });
 
 test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
-  const base = { apagado: false, estricto: false, revisarClaves: true, revisarMensajes: true };
+  const base = { apagado: false, estricto: false, revisarClaves: true, revisarMensajes: true, ingles: false };
   assert.deepEqual(leerOpciones({}), base);
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'apagado' }), { ...base, apagado: true });
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'OFF' }), { ...base, apagado: true });
@@ -387,6 +389,7 @@ test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'false' }), { ...base, revisarClaves: false });
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'true' }), base);
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: 'false' }), { ...base, revisarMensajes: false });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES: 'true' }), { ...base, ingles: true });
 });
 
 // Pruebas del script completo, como lo ejecuta Claude Code.
@@ -400,6 +403,7 @@ const correr = (entrada, env = {}) =>
       CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: '',
       CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: '',
       CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: '',
+      CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES: '',
       ...env,
     },
   });
@@ -512,4 +516,45 @@ test('Script: detiene el mensaje con "block" y sin repetirlo debajo del aviso', 
   assert.equal(correr(entrada, { CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: 'false' }).stdout, '');
   assert.equal(correr(entrada, { CABRESTERO_GUARDIAN: 'apagado' }).stdout, '');
   assert.equal(correr(JSON.stringify(mensaje('hola'))).stdout, '');
+});
+
+const INGLES = { ingles: true };
+
+test('Inglés: todo lo que el Guardián reconoce tiene nombre en inglés', () => {
+  for (const nombre of [...NOMBRES_DE_REGLAS, ...NOMBRES_DE_FORMATOS]) {
+    assert.ok(NOMBRES_EN[nombre], `falta la traducción de "${nombre}"`);
+  }
+});
+
+test('Inglés: los avisos salen en inglés y no se cuela el español', () => {
+  const avisos = [
+    evaluar(llamada('Read', { file_path: '/home/ana/proyecto/.env' }), INGLES),
+    evaluar(llamada('Grep', { pattern: 'X', path: '/home/ana/.ssh/id_rsa' }), INGLES),
+    evaluar(llamada('Bash', { command: 'printenv' }), INGLES),
+    evaluar(llamada('Write', { file_path: '/home/ana/.aws/credentials', content: 'x' }), INGLES),
+    evaluar(llamada('Write', { file_path: '/home/ana/proyecto/src/pagos.js', content: `a\n${CLAVES.wompiPrivada}\n${CLAVES.stripe}` }), INGLES),
+    evaluar(llamada('Write', { file_path: '/home/ana/proyecto/.env.example', content: CLAVES.github }), INGLES),
+    evaluar(llamada('Read', { file_path: '/home/ana/proyecto/.env' }), { ...INGLES, estricto: true }),
+    evaluarMensaje(mensaje(`token: ${CLAVES.mercadoPago}`), INGLES),
+  ];
+  for (const aviso of avisos) {
+    assert.match(aviso.motivo, /^Cabrestero · Guardian[ :(]/);
+    assert.doesNotMatch(aviso.motivo, /parece|puede|caracteres|línea|apaga|mensaje|archivo|llave|clave/, aviso.motivo);
+    if (aviso.decision !== 'deny') assert.ok(aviso.motivo.length <= 240, `${aviso.motivo.length}: ${aviso.motivo}`);
+  }
+  assert.equal(
+    avisos[0].motivo,
+    'Cabrestero · Guardian: .env looks like an environment variables file and may hold secrets. If you allow it, its contents enter the conversation. Turn it off in /plugin.',
+  );
+  assert.match(avisos[4].motivo, /a Wompi production private key to pagos\.js \(prv_prod_…, 41 characters, line 2\) and 1 more\./);
+  assert.match(avisos[5].motivo, /Templates usually get committed to git/);
+  assert.match(avisos[7].motivo, /^Cabrestero · Guardian: your message was not sent because it seems to contain a Mercado Pago access token/);
+});
+
+test('Script: con mensajes_en_ingles=true responde en inglés', () => {
+  const r = correr(JSON.stringify(llamada('Read', { file_path: '/home/ana/proyecto/.env' })), {
+    CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES: 'true',
+  });
+  assert.equal(r.status, 0);
+  assert.match(salida(r).permissionDecisionReason, /^Cabrestero · Guardian: \.env looks like/);
 });

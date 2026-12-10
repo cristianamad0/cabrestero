@@ -2,11 +2,11 @@
 
 Este archivo dice, pieza por pieza, qué hace Cabrestero en tu equipo. Si una versión cambia algo de lo que aparece aquí, el [CHANGELOG](CHANGELOG.md) lo anota en la sección **Permisos** de esa versión.
 
-## Versión 0.3.0
+## Versión 0.4.0
 
 | Pieza | Cuándo corre | Qué lee | Qué escribe | Qué ejecuta | Red |
 | --- | --- | --- | --- | --- | --- |
-| Guardián: `hooks/hooks.json`, `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs` | Antes de cada `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Grep`, `Bash` y `PowerShell`, y cada vez que envías un mensaje | El JSON que Claude Code le pasa por la entrada estándar y cuatro variables de entorno: `CABRESTERO_GUARDIAN`, `CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO`, `CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES` y `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES`. No abre ningún archivo | Nada en disco. Su respuesta va a Claude Code por la salida estándar | `node scripts/guardian.mjs`, con un límite de 10 segundos. No lanza otros procesos | Ninguna |
+| Guardián: `hooks/hooks.json`, `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs` | Antes de cada `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Grep`, `Bash` y `PowerShell`, y cada vez que envías un mensaje | El JSON que Claude Code le pasa por la entrada estándar y cinco variables de entorno: `CABRESTERO_GUARDIAN`, `CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO`, `CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES`, `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES` y `CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES`. No abre ningún archivo | Nada en disco. Su respuesta va a Claude Code por la salida estándar | `node scripts/guardian.mjs`, con un límite de 10 segundos. No lanza otros procesos | Ninguna |
 
 ### Qué recibe el Guardián
 
@@ -14,12 +14,13 @@ Claude Code le pasa a todo hook datos de la sesión, entre ellos `session_id`, `
 
 El texto que Claude va a escribir y el de tus mensajes solo se revisan en memoria, mientras corre el hook: el Guardián no lo guarda, no lo envía y, si encuentra una clave, su mensaje muestra solo el comienzo y el largo. Revisa como máximo los primeros 5 millones de caracteres.
 
-De las variables de entorno solo lee cuatro:
+De las variables de entorno solo lee cinco:
 
 - `CABRESTERO_GUARDIAN`: si vale `apagado` (u `off`, `0`, `false`, `no`), el Guardián no interviene.
 - `CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO`: Claude Code la llena con la opción **Modo estricto** del plugin.
 - `CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES`: Claude Code la llena con la opción **Revisar claves en lo que Claude escribe**. Si vale `false`, el Guardián no revisa el texto que Claude escribe.
 - `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES`: Claude Code la llena con la opción **Avisar si pegas una clave en el chat**. Si vale `false`, el Guardián no revisa tus mensajes.
+- `CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES`: Claude Code la llena con la opción **Mensajes en inglés**. Si vale `true`, los avisos salen en inglés.
 
 No lee el valor de ninguna otra variable. Cuando revisa un comando como `echo $API_KEY`, mira el texto del comando, no el valor de la variable.
 
@@ -40,6 +41,7 @@ La lista completa de archivos, comandos y formatos de claves está en el [README
 | `modo_estricto` | Sí o no | No | `Read` y `Grep` sobre archivos sensibles se bloquean en vez de preguntar |
 | `revisar_claves` | Sí o no | Sí | Si la apagas, el Guardián no revisa el texto que Claude escribe |
 | `revisar_mensajes` | Sí o no | Sí | Si la apagas, el Guardián no revisa tus mensajes |
+| `mensajes_en_ingles` | Sí o no | No | Los avisos salen en inglés |
 
 Claude Code guarda estas opciones en tu `settings.json`, en `pluginConfigs`. Cabrestero no las guarda en ningún otro lado.
 

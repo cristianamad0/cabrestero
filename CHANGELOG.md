@@ -4,10 +4,11 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
-## [Sin publicar]
+## [0.4.0] - 2026-12-10
 
 ### Agregado
 
+- **Mensajes en inglés** como opción (`mensajes_en_ingles`, apagada por defecto). Una prueba falla si algo que el Guardián reconoce no tiene nombre en inglés.
 - **Claves que pegas en el chat.** Si envías un mensaje con una clave real de formato conocido, el Guardián lo detiene antes de que llegue a Claude y te pide quitarla. El aviso no repite el mensaje ni la clave. Opción `revisar_mensajes`, encendida por defecto.
 - Ícono propio (`assets/icono.png`, con su fuente `assets/icono.svg`): un escudo con cerradura frente al sol de los Llanos.
 - Enlaces de documentación, soporte, privacidad y licencia en el manifiesto, para el directorio de plugins de Claude.
@@ -21,7 +22,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Permisos
 
 - **Nuevo:** el Guardián también corre cada vez que envías un mensaje (hook `UserPromptSubmit`) y revisa en memoria su texto. No lo guarda ni lo envía.
-- **Nuevo:** lee la variable `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES` y Claude Code guarda la opción `revisar_mensajes` en tu `settings.json`.
+- **Nuevo:** lee las variables `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES` y `CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES`, y Claude Code guarda las opciones `revisar_mensajes` y `mensajes_en_ingles` en tu `settings.json`.
 
 ## [0.3.0] - 2026-12-10
 
