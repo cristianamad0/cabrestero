@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123b2c"/>
+      <stop offset="1" stop-color="#0a2219"/>
+    </linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b54a"/>
+      <stop offset="1" stop-color="#e07a2e"/>
+    </linearGradient>
+    <clipPath id="fondo"><rect width="1024" height="1024" rx="224"/></clipPath>
+  </defs>
+  <g clip-path="url(#fondo)">
+    <rect width="1024" height="1024" fill="url(#cielo)"/>
+    <!-- Sol de los Llanos detrás del escudo -->
+    <circle cx="512" cy="560" r="330" fill="url(#sol)" opacity="0.95"/>
+    <!-- Sabana: horizonte plano -->
+    <rect y="760" width="1024" height="264" fill="#0d2d21"/>
+    <path d="M0 760 H1024" stroke="#1d5a40" stroke-width="10"/>
+  </g>
+  <!-- Escudo -->
+  <path id="escudo" d="M512 196 L742 268 V498 C742 646 640 758 512 816 C384 758 282 646 282 498 V268 Z"
+        fill="#f6eedb"/>
+  <!-- Borde de cuero, como el de un cabestro -->
+  <path d="M512 196 L742 268 V498 C742 646 640 758 512 816 C384 758 282 646 282 498 V268 Z" fill="none" stroke="#6f4520" stroke-width="46" stroke-linejoin="round"/>
+  <path d="M512 196 L742 268 V498 C742 646 640 758 512 816 C384 758 282 646 282 498 V268 Z" fill="none" stroke="#d49a5a" stroke-width="30"
+        stroke-linejoin="round"/>
+  <!-- Cerradura -->
+  <circle cx="512" cy="455" r="74" fill="#123b2c"/>
+  <path d="M478 500 L456 650 H568 L546 500 Z" fill="#123b2c"/>
+</svg>
