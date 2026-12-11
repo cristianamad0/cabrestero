@@ -30,7 +30,7 @@ Al contribuir, aceptas que tu aporte se publique bajo la [licencia MIT](LICENSE)
 
 ### Certificado de origen (DCO)
 
-Cada commit lleva la línea `Signed-off-by` con tu nombre y tu correo. Con ella certificas que tienes derecho a aportar ese código bajo la licencia del proyecto, como dice el [Developer Certificate of Origin 1.1](https://developercertificate.org/). Git la agrega solo con `git commit -s`.
+Cada commit lleva la línea `Signed-off-by` con tu nombre y tu correo. Con ella certificas que tienes derecho a aportar ese código bajo la licencia del proyecto, como dice el [Developer Certificate of Origin 1.1](https://developercertificate.org/). Git la agrega solo con `git commit -s`. El CI lo revisa en cada PR (trabajo *Certificado de origen (DCO)*): la línea tiene que llevar el mismo correo del autor del commit. Si te faltó, `git rebase --signoff main` la agrega a todos tus commits.
 
 ## Qué necesita un cambio para entrar
 
