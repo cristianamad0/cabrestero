@@ -29,6 +29,7 @@ Cabrestero reduce el riesgo; no lo elimina. Antes de instalarlo, revisa qué hac
 | Te pregunta antes de que Claude lea, busque o escriba archivos `.env`, llaves privadas, certificados y carpetas de credenciales | Borra de la conversación un secreto que ya esté en ella: si tú lo pegaste o Claude lo escribió, Claude ya lo conoce |
 | Te pregunta antes de un comando que nombre esos archivos o que pueda mostrar variables de entorno con secretos (`printenv`, `env`, `echo $API_KEY`, `docker compose config`) | Frena a quien rodee los filtros a propósito, por ejemplo con un script que abra el archivo sin nombrarlo, ni revisa las búsquedas sobre una carpeta completa |
 | Te pregunta antes de que Claude escriba en un archivo una clave real con formato conocido: GitHub, AWS, Stripe, OpenAI, Anthropic, Slack, npm, Wompi, Mercado Pago, llaves privadas y otras | Reconoce cualquier secreto: contraseñas sueltas, claves sin prefijo propio o claves dentro de comandos de Bash pasan sin aviso |
+| Detiene un mensaje tuyo que traiga una de esas claves, antes de que llegue a Claude | Borra ese mensaje de tu equipo: puede quedar en el historial local de Claude Code |
 | En modo estricto, bloquea que Claude lea o busque en esos archivos | Reemplaza el sandbox de Claude Code, un contenedor ni una máquina virtual |
 | Explica cada aviso en español, con el archivo y el motivo | Protege contra fallas del propio Claude Code ni de otros plugins instalados |
 | No envía datos a ningún lado: no tiene telemetría ni hace llamadas de red, y el CI lo verifica en cada cambio | Interviene si Node.js no está instalado o el hook falla: en ese caso Claude Code deja pasar la acción y muestra el aviso `hook failed` |
@@ -99,13 +100,22 @@ El mensaje muestra solo el comienzo de la clave y su largo, nunca la clave compl
 - Ignora valores de ejemplo como `EXAMPLE` o `xxxxxx`.
 - En `Edit`, no pregunta por una clave que ya estaba en el texto que se reemplaza.
 
+### Claves que pegas en el chat
+
+Si envías un mensaje que trae una clave real con alguno de esos formatos, el Guardián lo detiene antes de que llegue a Claude:
+
+> Cabrestero · Guardián: tu mensaje no se envió porque parece tener un token de GitHub (ghp_…, 40 caracteres). Quita ese dato y vuelve a enviarlo: lo que Claude lee queda en el chat. Se apaga en /config.
+
+El aviso no repite tu mensaje ni la clave. Lo que no puede hacer es borrarlo de tu equipo: el texto puede quedar en el historial local de Claude Code. Si de verdad necesitas enviar una clave, apaga la opción **Avisar si pegas una clave en el chat**.
+
 **Falso positivo conocido:** un comando como `echo ".env" >> .gitignore` también pregunta, porque nombra `.env`. Es intencional: es preferible preguntar de más que de menos.
 
 ### Configuración
 
 - **Opciones:** en Claude Code, abre `/config` o corre `/plugin configure cabrestero@cabrestero`.
   - **Modo estricto** (apagado por defecto): bloquea leer y buscar en archivos sensibles en vez de preguntar.
-  - **Revisar claves en lo que Claude escribe** (encendido por defecto): apágalo si no quieres la revisión de claves.
+  - **Revisar claves en lo que Claude escribe** (encendido por defecto): apágalo si no quieres la revisión de claves en los archivos.
+  - **Avisar si pegas una clave en el chat** (encendido por defecto): apágalo si necesitas enviarle una clave a Claude.
 - **Apagarlo por una sesión:** abre Claude Code con la variable `CABRESTERO_GUARDIAN=apagado`.
 - **Apagarlo del todo:** desactiva el plugin en `/plugin`.
 
@@ -132,7 +142,7 @@ El Guardián es una capa más, no la única. Claude Code tiene dos protecciones 
 
 2. **Sandbox**, que aplica el sistema operativo a los comandos de Bash. Actívalo con la [guía oficial de sandboxing](https://code.claude.com/docs/en/sandboxing). En Windows no funciona de forma nativa: usa WSL2 o un contenedor.
 
-Y una regla de oro: no le pegues secretos a Claude en el chat. Lo que entra a la conversación ya no lo puede proteger ningún plugin.
+Y una regla de oro: no le pegues secretos a Claude en el chat. El Guardián detiene las claves con formato conocido, pero no reconoce una contraseña suelta, y lo que entra a la conversación ya no lo puede proteger ningún plugin.
 
 ## Transparencia
 
@@ -147,7 +157,7 @@ Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). L
 
 ## Hoja de ruta
 
-- **Guardián:** avisar cuando pegues en el chat algo que parece una llave, avisar cuando el sandbox de Claude Code esté apagado y llevar un registro local de las acciones.
+- **Guardián:** avisar cuando el sandbox de Claude Code esté apagado (hoy Claude Code no les pasa ese dato a los hooks, y leerlo de tu configuración rompería la regla de no abrir archivos) y llevar un registro local de las acciones, opcional.
 - **Auditor de plugins:** revisar otros plugins antes de instalarlos y entregar un informe de permisos.
 - **Módulos opcionales:** flujo de trabajo con PRs, repos profesionales, publicación de paquetes, modo tutor y "Hecho para Colombia".
 

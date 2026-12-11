@@ -250,6 +250,40 @@ export function evaluar(entrada, opciones = {}) {
   return { decision: 'ask', motivo: `${PREFIJO} ${motivo} ${DESACTIVAR}` };
 }
 
+/**
+ * Evalúa la entrada de un hook UserPromptSubmit: el mensaje que la persona
+ * está por enviar. Si trae una clave real, lo detiene antes de que llegue a
+ * Claude.
+ *
+ * opciones.revisarMensajes: si es false, no revisa los mensajes.
+ *
+ * Devuelve null o { decision: 'block', motivo }.
+ */
+export function evaluarMensaje(entrada, opciones = {}) {
+  if (!entrada || typeof entrada !== 'object' || opciones.revisarMensajes === false) return null;
+  const clave = buscarClave(entrada.prompt);
+  if (!clave) return null;
+  const detalles = [clave.muestra];
+  if (clave.largo) detalles.push(`${clave.largo} caracteres`);
+  const mas = clave.total > 1 ? ` y ${clave.total - 1} más` : '';
+  return {
+    decision: 'block',
+    motivo:
+      `${PREFIJO} tu mensaje no se envió porque parece tener ${clave.nombre} (${detalles.join(', ')})${mas}. ` +
+      'Quita ese dato y vuelve a enviarlo: lo que Claude lee queda en el chat. Se apaga en /config.',
+  };
+}
+
+/** Arma el JSON que Claude Code espera de un hook UserPromptSubmit. */
+export function salidaMensaje(resultado) {
+  return {
+    decision: resultado.decision,
+    reason: resultado.motivo,
+    // Sin esto, Claude Code repetiría el mensaje completo, con la clave, debajo del aviso.
+    hookSpecificOutput: { hookEventName: 'UserPromptSubmit', suppressOriginalPrompt: true },
+  };
+}
+
 /** Arma el JSON que Claude Code espera de un hook PreToolUse. */
 export function salidaHook(resultado) {
   return {
@@ -268,11 +302,14 @@ export function salidaHook(resultado) {
  *   "modo_estricto" que Claude Code guarda al configurar el plugin.
  * - CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES=false: no buscar claves en lo que
  *   Claude escribe (la opción "revisar_claves"). Sin valor, sí las busca.
+ * - CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES=false: no revisar si tus mensajes
+ *   traen una clave (la opción "revisar_mensajes"). Sin valor, sí los revisa.
  */
 export function leerOpciones(entorno = {}) {
   const valor = (nombre) => String(entorno[nombre] ?? '').trim();
   const apagado = /^(apagado|off|0|false|no)$/i.test(valor('CABRESTERO_GUARDIAN'));
   const estricto = /^(true|1|si|sí|yes)$/i.test(valor('CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO'));
   const revisarClaves = !/^(apagado|off|0|false|no)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES'));
-  return { apagado, estricto, revisarClaves };
+  const revisarMensajes = !/^(apagado|off|0|false|no)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES'));
+  return { apagado, estricto, revisarClaves, revisarMensajes };
 }

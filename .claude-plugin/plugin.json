@@ -38,6 +38,12 @@
       "title": "Revisar claves en lo que Claude escribe",
       "description": "Si está activa, el Guardián te pregunta antes de que Claude escriba en un archivo algo con formato de clave real (tokens de GitHub, llaves privadas, claves de producción de Stripe, Wompi o Mercado Pago...). No mira claves de prueba ni públicas.",
       "default": true
+    },
+    "revisar_mensajes": {
+      "type": "boolean",
+      "title": "Avisar si pegas una clave en el chat",
+      "description": "Si está activa, el Guardián detiene un mensaje tuyo que traiga una clave real con formato conocido, antes de que llegue a Claude, para que la quites. No mira claves de prueba ni públicas.",
+      "default": true
     }
   }
 }

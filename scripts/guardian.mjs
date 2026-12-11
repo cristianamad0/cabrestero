@@ -3,6 +3,10 @@
 // Claude Code ejecuta este script antes de cada Read, Write, Edit, MultiEdit,
 // NotebookEdit, Grep, Bash y PowerShell, y le pasa por stdin un JSON con la
 // herramienta y su entrada (ruta, comando o texto que Claude va a escribir).
+// También lo ejecuta cuando envías un mensaje, con el texto del mensaje.
+//
+// - Si tu mensaje trae una clave real, responde "block": el mensaje no llega
+//   a Claude y ves el motivo.
 //
 // - Si la llamada toca un archivo que suele tener secretos, un comando puede
 //   mostrar variables de entorno con secretos, o Claude va a escribir una
@@ -14,14 +18,15 @@
 // - Si algo falla, escribe el error en stderr y sale con código 1: Claude Code
 //   muestra el aviso "hook failed" y deja pasar la llamada.
 //
-// Lee tres variables de entorno: CABRESTERO_GUARDIAN (apagado para
-// desactivarlo), CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO y
-// CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES (las opciones del plugin).
+// Lee cuatro variables de entorno: CABRESTERO_GUARDIAN (apagado para
+// desactivarlo), CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO,
+// CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES y CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES
+// (las opciones del plugin).
 //
 // No importa ningún módulo de Node, no abre archivos, no usa la red y no
 // lanza procesos. Solo lee stdin y escribe stdout o stderr.
 
-import { evaluar, leerOpciones, salidaHook } from './guardian-reglas.mjs';
+import { evaluar, evaluarMensaje, leerOpciones, salidaHook, salidaMensaje } from './guardian-reglas.mjs';
 
 async function leerEntrada() {
   const partes = [];
@@ -33,8 +38,17 @@ try {
   const texto = await leerEntrada();
   const opciones = leerOpciones(process.env);
   const entrada = JSON.parse(texto);
-  const resultado = opciones.apagado ? null : evaluar(entrada, opciones);
-  if (resultado) process.stdout.write(JSON.stringify(salidaHook(resultado)));
+  let salida = null;
+  if (!opciones.apagado) {
+    if (entrada?.hook_event_name === 'UserPromptSubmit') {
+      const resultado = evaluarMensaje(entrada, opciones);
+      if (resultado) salida = salidaMensaje(resultado);
+    } else {
+      const resultado = evaluar(entrada, opciones);
+      if (resultado) salida = salidaHook(resultado);
+    }
+  }
+  if (salida) process.stdout.write(JSON.stringify(salida));
   process.exitCode = 0;
 } catch (error) {
   process.stderr.write(`Cabrestero · Guardián no pudo revisar esta llamada: ${error.message}\n`);

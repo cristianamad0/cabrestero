@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   evaluar,
+  evaluarMensaje,
   rutaSensible,
   buscarSensible,
   buscarVariables,
@@ -22,6 +23,13 @@ const llamada = (tool_name, tool_input) => ({
   hook_event_name: 'PreToolUse',
   tool_name,
   tool_input,
+});
+
+const mensaje = (prompt) => ({
+  session_id: 'prueba',
+  cwd: '/home/ana/proyecto',
+  hook_event_name: 'UserPromptSubmit',
+  prompt,
 });
 
 const decision = (tool_name, tool_input, opciones) =>
@@ -370,7 +378,7 @@ test('rutaSensible, buscarSensible y buscarVariables devuelven qué coincidió',
 });
 
 test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
-  const base = { apagado: false, estricto: false, revisarClaves: true };
+  const base = { apagado: false, estricto: false, revisarClaves: true, revisarMensajes: true };
   assert.deepEqual(leerOpciones({}), base);
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'apagado' }), { ...base, apagado: true });
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'OFF' }), { ...base, apagado: true });
@@ -378,6 +386,7 @@ test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: 'false' }), base);
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'false' }), { ...base, revisarClaves: false });
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'true' }), base);
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: 'false' }), { ...base, revisarMensajes: false });
 });
 
 // Pruebas del script completo, como lo ejecuta Claude Code.
@@ -390,6 +399,7 @@ const correr = (entrada, env = {}) =>
       CABRESTERO_GUARDIAN: '',
       CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO: '',
       CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: '',
+      CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: '',
       ...env,
     },
   });
@@ -454,9 +464,52 @@ test('Los avisos que ve la persona caben en la ventana de permisos', () => {
     evaluar(llamada('Bash', { command: 'docker compose config' })),
     evaluar(llamada('Write', { file_path: '/home/ana/.aws/credentials', content: 'x' })),
     evaluar(llamada('Write', { file_path: '/home/ana/proyecto/src/configuracion.js', content: CLAVES.wompiIntegridad })),
+    evaluarMensaje(mensaje(`configura esto: ${CLAVES.wompiIntegridad} y ${CLAVES.github}`)),
   ];
   for (const aviso of avisos) {
-    assert.equal(aviso.decision, 'ask');
+    assert.ok(['ask', 'block'].includes(aviso.decision));
     assert.ok(aviso.motivo.length <= 240, `${aviso.motivo.length} caracteres: ${aviso.motivo}`);
   }
+});
+
+test('Mensajes: detiene un mensaje con una clave real sin repetirla', () => {
+  const r = evaluarMensaje(mensaje(`Usa esta llave para probar: ${CLAVES.github}`));
+  assert.equal(r.decision, 'block');
+  assert.match(r.motivo, /^Cabrestero · Guardián: tu mensaje no se envió porque parece tener un token de GitHub \(ghp_…, 40 caracteres\)\./);
+  assert.match(r.motivo, /Quita ese dato y vuelve a enviarlo/);
+  assert.ok(!r.motivo.includes(CLAVES.github));
+});
+
+test('Mensajes: deja pasar mensajes normales, claves de prueba y nombres de variables', () => {
+  for (const prompt of [
+    'lee el archivo .env',
+    'agrega GITHUB_TOKEN a los secrets del repositorio',
+    `usa la clave de prueba ${NO_SON_CLAVES.stripePrueba}`,
+    `la llave pública de Wompi es ${NO_SON_CLAVES.wompiPublica}`,
+    '',
+  ]) {
+    assert.equal(evaluarMensaje(mensaje(prompt)), null, prompt);
+  }
+  assert.equal(evaluarMensaje({ hook_event_name: 'UserPromptSubmit' }), null);
+  assert.equal(evaluarMensaje(null), null);
+});
+
+test('Mensajes: se puede apagar', () => {
+  assert.equal(evaluarMensaje(mensaje(CLAVES.aws), { revisarMensajes: false }), null);
+});
+
+test('Script: detiene el mensaje con "block" y sin repetirlo debajo del aviso', () => {
+  const entrada = JSON.stringify(mensaje(`mi token es ${CLAVES.npm}`));
+  const r = correr(entrada);
+  assert.equal(r.status, 0);
+  const json = JSON.parse(r.stdout);
+  assert.equal(json.decision, 'block');
+  assert.match(json.reason, /tu mensaje no se envió/);
+  assert.equal(json.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+  assert.equal(json.hookSpecificOutput.suppressOriginalPrompt, true);
+  assert.ok(!r.stdout.includes(CLAVES.npm));
+
+  assert.equal(correr(entrada, { CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: 'false' }).stdout, '');
+  assert.equal(correr(entrada, { CABRESTERO_GUARDIAN: 'apagado' }).stdout, '');
+  assert.equal(correr(JSON.stringify(mensaje('hola'))).stdout, '');
 });
