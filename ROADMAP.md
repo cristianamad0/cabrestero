@@ -11,10 +11,9 @@ Qué planea hacer Cabrestero durante 2027 y qué no va a hacer. Va en orden de p
 
 ## Proyecto
 
-1. **Releases firmados**, con una explicación de cómo verificarlos.
-2. **Un segundo mantenedor** con permiso de administración, para que el proyecto no dependa de una sola persona (ver [GOVERNANCE.md](GOVERNANCE.md)).
-3. **OpenSSF Best Practices Silver y Gold**, y los niveles 2 y 3 de OpenSSF Baseline.
-4. **Un ícono propio**, hecho sin IA, y la publicación en el directorio de plugins de Claude.
+1. **Un segundo mantenedor** con permiso de administración, para que el proyecto no dependa de una sola persona (ver [GOVERNANCE.md](GOVERNANCE.md)).
+2. **OpenSSF Best Practices Silver y Gold**, y los niveles 2 y 3 de OpenSSF Baseline.
+3. **Un ícono propio**, hecho sin IA, y la publicación en el directorio de plugins de Claude.
 
 ## Lo que Cabrestero no va a hacer
 
@@ -26,4 +25,4 @@ Qué planea hacer Cabrestero durante 2027 y qué no va a hacer. Va en orden de p
 
 ## In English
 
-2027 plan, in priority order. Plugin: optional local log for the Guardian, a plugin Auditor, a warning when Claude Code's sandbox is off (once hooks receive that information), and optional modules. Project: signed releases, a second maintainer, OpenSSF Best Practices silver and gold plus Baseline levels 2 and 3, and an original non-AI icon before listing in Claude's plugin directory. Cabrestero will not add telemetry, network calls, cloud accounts, entropy-based guessing, or try to replace Claude Code's sandbox.
+2027 plan, in priority order. Plugin: optional local log for the Guardian, a plugin Auditor, a warning when Claude Code's sandbox is off (once hooks receive that information), and optional modules. Project: a second maintainer, OpenSSF Best Practices silver and gold plus Baseline levels 2 and 3, and an original non-AI icon before listing in Claude's plugin directory. Cabrestero will not add telemetry, network calls, cloud accounts, entropy-based guessing, or try to replace Claude Code's sandbox.

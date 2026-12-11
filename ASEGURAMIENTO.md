@@ -30,7 +30,7 @@ Se sostiene en tres partes:
 1. **Claude Code → Guardián.** El JSON que llega por la entrada estándar no es confiable: puede traer texto escrito por un atacante a través de un archivo que Claude leyó. El Guardián revisa el tipo de cada campo y trata todo como texto; nunca lo ejecuta ni lo usa para abrir algo.
 2. **Guardián → tu equipo.** El Guardián no cruza este límite: solo puede leer su entrada y cinco variables de entorno, y solo puede escribir su respuesta. `npm run verificar` revisa en cada cambio que el código no importe módulos de Node ni use la red.
 3. **Contribuciones → `main`.** El código de un PR corre en el CI sin secretos, con un token de solo lectura y sin `pull_request_target`. Para llegar a `main` necesita los 12 chequeos en verde.
-4. **GitHub → tu equipo.** Claude Code descarga el plugin desde GitHub por HTTPS.
+4. **GitHub → tu equipo.** Claude Code descarga el plugin desde GitHub por HTTPS. Desde la 0.4.2, cada release trae su paquete firmado con Sigstore para verificarlo (ver SECURITY.md).
 
 ## Principios de diseño seguro
 
@@ -62,9 +62,9 @@ Hay un límite que no depende de Cabrestero: si el Guardián falla (por ejemplo,
 ## Riesgos que quedan
 
 - El factor bus del proyecto es 1; el plan para subirlo está en [GOVERNANCE.md](GOVERNANCE.md).
-- Las versiones todavía no se firman; está en la [hoja de ruta](ROADMAP.md).
+- Las versiones anteriores a la 0.4.2 no están firmadas.
 - Las listas de archivos y de formatos de claves pueden quedarse cortas. Un falso negativo se reporta como dice [SECURITY.md](SECURITY.md).
 
 ## In English
 
-Claim: installing Cabrestero adds no risk to your machine and lowers the chance that Claude reads, shows or writes a secret without your decision. It rests on three legs: the plugin cannot do harm (no file access, no disk writes, no processes, no network), it does what it says (tests plus fuzzing), and what ships is what was reviewed (protected main branch, required CI, HTTPS distribution). Threats covered: Claude touching secrets by mistake or prompt injection, keys written into code, keys pasted by the user, adversarial input (ReDoS, huge text), warnings leaking keys, malicious pull requests. Trust boundaries: untrusted hook JSON, the hook's minimal access, contributions to main, and GitHub to the user. It applies least privilege, safe defaults, complete mediation, economy of mechanism, open design, separation and psychological acceptability, and counters CWE-20, CWE-1333 (CodeQL found one ReDoS in the private key pattern in December 2026, fixed with a regression test in #23), CWE-200/532, CWE-78, CWE-94, CWE-1357 and CWE-798. Remaining risks: bus factor 1, unsigned releases, and incomplete key or file lists.
+Claim: installing Cabrestero adds no risk to your machine and lowers the chance that Claude reads, shows or writes a secret without your decision. It rests on three legs: the plugin cannot do harm (no file access, no disk writes, no processes, no network), it does what it says (tests plus fuzzing), and what ships is what was reviewed (protected main branch, required CI, HTTPS distribution). Threats covered: Claude touching secrets by mistake or prompt injection, keys written into code, keys pasted by the user, adversarial input (ReDoS, huge text), warnings leaking keys, malicious pull requests. Trust boundaries: untrusted hook JSON, the hook's minimal access, contributions to main, and GitHub to the user. It applies least privilege, safe defaults, complete mediation, economy of mechanism, open design, separation and psychological acceptability, and counters CWE-20, CWE-1333 (CodeQL found one ReDoS in the private key pattern in December 2026, fixed with a regression test in #23), CWE-200/532, CWE-78, CWE-94, CWE-1357 and CWE-798. Remaining risks: bus factor 1, releases before 0.4.2 are unsigned, and incomplete key or file lists.

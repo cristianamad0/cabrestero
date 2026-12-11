@@ -167,7 +167,7 @@ And one golden rule: don't paste secrets to Claude in the chat. The Guardian sto
 
 ## Security
 
-To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), and the project holds the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) badge at the passing level.
+To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Since 0.4.2 every release is signed with Sigstore; verify it with `gh attestation verify cabrestero-vX.Y.Z.tar.gz --bundle cabrestero-vX.Y.Z.tar.gz.sigstore.json --repo cristianamad0/cabrestero --signer-workflow cristianamad0/cabrestero/.github/workflows/release.yml`. Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), and the project holds the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) badge at the passing level.
 
 [ARQUITECTURA.md](ARQUITECTURA.md) describes each piece of the plugin and how a check flows, and [ASEGURAMIENTO.md](ASEGURAMIENTO.md) is the assurance case: threats, trust boundaries and countermeasures for common weaknesses. Both end with an English summary.
 

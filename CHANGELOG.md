@@ -12,6 +12,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- Releases firmados: al publicar un release, el workflow `release.yml` adjunta el paquete del tag, su SHA-256 y una atestación de procedencia firmada con Sigstore. SECURITY.md explica cómo verificarla con `gh attestation verify`.
 - Insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016), nivel Passing, en los dos README.
 - Seguridad y arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md) describe cada pieza y cómo fluye una revisión; [ASEGURAMIENTO.md](ASEGURAMIENTO.md) es el caso de aseguramiento (amenazas, límites de confianza, principios de diseño seguro y contramedidas); SECURITY.md explica qué pasa con un reporte y da crédito a quien lo hace; los README explican cómo desinstalar.
 - Gobierno del proyecto: [GOVERNANCE.md](GOVERNANCE.md) (cómo se decide, roles y continuidad), [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 3.0), [hoja de ruta para 2027](ROADMAP.md) con lo que Cabrestero no va a hacer, y el certificado de origen (DCO) en CONTRIBUTING.md y en la plantilla de PR.
