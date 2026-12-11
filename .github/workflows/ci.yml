@@ -51,11 +51,13 @@ jobs:
         with:
           node-version: 22
 
+      # La versión de Claude Code y el hash de cada paquete quedan fijos en
+      # .github/validar/package-lock.json; Dependabot propone las actualizaciones.
       - name: Instalar Claude Code
-        run: npm install --global @anthropic-ai/claude-code@2.1.337
+        run: npm ci --prefix .github/validar --no-audit --no-fund
 
       - name: Validar plugin
-        run: claude plugin validate . --strict
+        run: .github/validar/node_modules/.bin/claude plugin validate . --strict
 
       - name: Validar marketplace
-        run: claude plugin validate .claude-plugin/marketplace.json --strict
+        run: .github/validar/node_modules/.bin/claude plugin validate .claude-plugin/marketplace.json --strict

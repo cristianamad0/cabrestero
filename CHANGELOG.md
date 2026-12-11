@@ -9,6 +9,11 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Cambiado
 
 - Se retira el ícono (`assets/icono.png` y `assets/icono.svg`) y el campo `icon` del manifiesto. El plugin queda sin ícono hasta tener uno propio, antes de enviarlo al directorio de Claude.
+- El CI instala Claude Code desde `.github/validar/package-lock.json`, con la versión y el hash de cada paquete fijos, en vez de `npm install --global`.
+
+### Agregado
+
+- Dependabot (`.github/dependabot.yml`) propone las actualizaciones de las acciones de GitHub y de Claude Code del CI, y espera 7 días después de cada versión nueva antes de proponerla.
 
 ## [0.4.0] - 2026-12-10
 

@@ -43,7 +43,7 @@ En Claude Code:
 /plugin install cabrestero@cabrestero
 ```
 
-Requisitos: Node.js 20 o superior en el `PATH`, porque el Guardián corre con `node`. El plugin pasa `claude plugin validate --strict` con Claude Code 2.1.337 y 2.1.345.
+Requisitos: Node.js 20 o superior en el `PATH`, porque el Guardián corre con `node`. El plugin pasa `claude plugin validate --strict` con Claude Code 2.1.341 y 2.1.345.
 
 Antes de instalar puedes leer todo lo que corre en tu equipo: `hooks/hooks.json` y los tres archivos de `scripts/`.
 
@@ -170,6 +170,8 @@ node .github/scripts/verificar-sin-red.mjs  # cero red
 claude plugin validate . --strict           # validación oficial
 claude --plugin-dir .                       # probarlo sin instalar
 ```
+
+El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones.
 
 ## Licencia
 
