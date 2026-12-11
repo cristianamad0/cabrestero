@@ -16,7 +16,7 @@ Cabrestero no recopila, no guarda y no envía datos personales ni de uso.
 
 ## Configuración
 
-Las opciones del plugin (`modo_estricto`, `revisar_claves` y `revisar_mensajes`) las guarda Claude Code en tu `settings.json`. Cabrestero no las copia a ningún otro lado.
+Las opciones del plugin (`modo_estricto`, `revisar_claves`, `revisar_mensajes` y `mensajes_en_ingles`) las guarda Claude Code en tu `settings.json`. Cabrestero no las copia a ningún otro lado.
 
 ## Lo que no depende de Cabrestero
 
