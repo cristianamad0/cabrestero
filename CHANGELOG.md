@@ -8,6 +8,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- Insignia [OpenSSF Baseline](https://www.bestpractices.dev/projects/18016/baseline-2), nivel 2, en los dos README.
 - El CI revisa que cada commit de un PR lleve `Signed-off-by` con el correo de su autor (workflow `dco.yml`), y `main` lo exige antes de unir.
 - El código de conducta dice con honestidad qué pasa con un reporte sobre el mantenedor: hoy nadie del proyecto puede juzgarlo, y explica las salidas que hay mientras llega un segundo mantenedor.
 - CONTRIBUTING.md explica cómo se eligen, se obtienen y se vigilan las dependencias de desarrollo, y GOVERNANCE.md dice quién tiene acceso a cada recurso sensible del proyecto.
