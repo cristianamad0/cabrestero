@@ -304,7 +304,7 @@ export function evaluar(entrada, opciones = {}) {
   const datos = entrada.tool_input;
   if (!datos || typeof datos !== 'object') return null;
 
-  let hallazgo = null;
+  let hallazgo;
   if (ESCRITURAS.has(herramienta)) {
     hallazgo = rutaSensible(rutaDeEscritura(datos));
     if (!hallazgo) return opciones.revisarClaves === false ? null : avisoDeClave(herramienta, datos, opciones);

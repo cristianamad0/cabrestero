@@ -165,13 +165,15 @@ Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). L
 ## Desarrollo
 
 ```bash
-node --test test/guardian.test.mjs        # pruebas
-node .github/scripts/verificar-sin-red.mjs  # cero red
-claude plugin validate . --strict           # validación oficial
-claude --plugin-dir .                       # probarlo sin instalar
+npm test                            # pruebas (node --test, sin dependencias)
+npm run verificar                   # revisa que el código no use la red
+claude plugin validate . --strict   # validación oficial
+claude --plugin-dir .               # probarlo sin instalar
 ```
 
-El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
+Para revisar el estilo con ESLint, primero instala las herramientas de desarrollo con `npm ci --prefix .github/validar` y luego corre `npm run lint`.
+
+El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, pasa ESLint con reglas estrictas, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
 
 ## Licencia
 

@@ -32,10 +32,10 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Pruebas
-        run: node --test test/guardian.test.mjs
+        run: npm test
 
       - name: Cero red
-        run: node .github/scripts/verificar-sin-red.mjs
+        run: npm run verificar
 
   validar-plugin:
     name: Validar plugin y marketplace
@@ -53,8 +53,11 @@ jobs:
 
       # La versión de Claude Code y el hash de cada paquete quedan fijos en
       # .github/validar/package-lock.json; Dependabot propone las actualizaciones.
-      - name: Instalar Claude Code
+      - name: Instalar Claude Code y ESLint
         run: npm ci --prefix .github/validar --no-audit --no-fund
+
+      - name: ESLint
+        run: npm run lint
 
       - name: Validar plugin
         run: .github/validar/node_modules/.bin/claude plugin validate . --strict

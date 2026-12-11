@@ -14,6 +14,8 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- ESLint con las reglas recomendadas y otras más estrictas (`.github/validar/eslint.config.mjs`), versión fijada por hash, en el CI. Corrige una asignación que no se usaba en `guardian-reglas.mjs`.
+- `package.json` con los comandos de desarrollo: `npm test`, `npm run lint` y `npm run verificar`. El plugin sigue sin dependencias.
 - CodeQL (`.github/workflows/codeql.yml`) revisa con las consultas `security-extended` el código del plugin y los workflows de GitHub Actions en cada PR, en cada cambio a `main` y una vez por semana.
 - Dependabot (`.github/dependabot.yml`) propone las actualizaciones de las acciones de GitHub y de Claude Code del CI, y espera 7 días después de cada versión nueva antes de proponerla.
 
