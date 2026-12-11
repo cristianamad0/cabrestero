@@ -1,6 +1,6 @@
 # Cabrestero
 
-[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016/badge)](https://www.bestpractices.dev/projects/18016) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016/badge)](https://www.bestpractices.dev/projects/18016) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![REUSE status](https://api.reuse.software/badge/github.com/cristianamad0/cabrestero)](https://api.reuse.software/info/github.com/cristianamad0/cabrestero) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 Español · [English](README.en.md)
 
@@ -185,7 +185,7 @@ Los errores, los falsos positivos y las ideas se reportan en los [issues](https:
 
 ## Licencia
 
-[MIT](LICENSE).
+[MIT](LICENSE). Cada archivo declara su copyright y su licencia según [REUSE](https://reuse.software/): los de código con un encabezado SPDX y los JSON y Markdown en [REUSE.toml](REUSE.toml). El CI lo revisa.
 
 ## In English
 

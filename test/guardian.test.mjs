@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Pruebas del Guardián. Corren con el runner de Node, sin dependencias:
 //   node --test test/guardian.test.mjs
 

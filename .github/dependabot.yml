@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 # Dependabot propone por PR las actualizaciones de las acciones de GitHub
 # (fijadas por SHA) y de la versión de Claude Code que usa el CI.
 # Espera 7 días después de cada versión nueva antes de proponerla, para no

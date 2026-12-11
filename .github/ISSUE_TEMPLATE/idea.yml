@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 name: Idea
 description: Algo nuevo que te gustaría que hiciera Cabrestero.
 labels: [idea]

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Verifica en CI que el código que corre dentro de Claude Code no pueda usar
 // la red ni lanzar otros procesos.
 //

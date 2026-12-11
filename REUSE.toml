@@ -1,0 +1,9 @@
+# Licencia de los archivos que no admiten comentarios (JSON) y de la documentación.
+# Los archivos de código llevan su propio encabezado SPDX.
+version = 1
+
+[[annotations]]
+path = ["**.md", "**.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Cristian Amado"
+SPDX-License-Identifier = "MIT"

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Fuzzing del Guardián: análisis dinámico con entradas aleatorias y
 // armadas para romperlo. Sin dependencias: usa node:test y un generador
 // pseudoaleatorio con semilla, así que cada fallo se puede repetir.

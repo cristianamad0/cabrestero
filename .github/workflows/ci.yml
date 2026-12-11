@@ -1,5 +1,9 @@
-# Pruebas del Guardián en Linux, Windows y macOS, chequeo de cero red y
-# validación oficial del plugin con Claude Code.
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
+# Pruebas del Guardián en Linux, Windows y macOS, chequeo de cero red,
+# validación oficial del plugin con Claude Code y licencias con REUSE.
 name: CI
 
 on:
@@ -64,3 +68,16 @@ jobs:
 
       - name: Validar marketplace
         run: .github/validar/node_modules/.bin/claude plugin validate .claude-plugin/marketplace.json --strict
+
+  licencias:
+    name: Licencias (REUSE)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Cada archivo debe declarar su copyright y su licencia (REUSE 3.3).
+      - name: REUSE
+        uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
