@@ -171,7 +171,7 @@ claude plugin validate . --strict           # validación oficial
 claude --plugin-dir .                       # probarlo sin instalar
 ```
 
-El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones.
+El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
 
 ## Licencia
 

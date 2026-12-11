@@ -13,6 +13,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- CodeQL (`.github/workflows/codeql.yml`) revisa con las consultas `security-extended` el código del plugin y los workflows de GitHub Actions en cada PR, en cada cambio a `main` y una vez por semana.
 - Dependabot (`.github/dependabot.yml`) propone las actualizaciones de las acciones de GitHub y de Claude Code del CI, y espera 7 días después de cada versión nueva antes de proponerla.
 
 ## [0.4.0] - 2026-12-10
