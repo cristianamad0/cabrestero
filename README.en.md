@@ -8,7 +8,7 @@ A Claude Code plugin made in Spanish, focused on security and transparency. No t
 
 In the Colombian Llanos, the *cabrestero* is the cowhand who rides at the front of the herd and leads it along the trail. This plugin plays that role inside Claude Code: it checks each sensitive action before it happens, tells you what it found, and lets you decide.
 
-> **Status:** version 0.4.0. It includes the first module, the **Guardian**. The other modules are on the [roadmap](#roadmap).
+> **Status:** version 0.4.1. It includes the first module, the **Guardian**. The other modules are on the [roadmap](#roadmap).
 
 ## Why Cabrestero
 

@@ -4,7 +4,7 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
-## [Sin publicar]
+## [0.4.1] - 2026-12-11
 
 ### Corregido (encontrado con fuzzing)
 
@@ -26,6 +26,10 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 - `package.json` con los comandos de desarrollo: `npm test`, `npm run lint` y `npm run verificar`. El plugin sigue sin dependencias.
 - CodeQL (`.github/workflows/codeql.yml`) revisa con las consultas `security-extended` el código del plugin y los workflows de GitHub Actions en cada PR, en cada cambio a `main` y una vez por semana.
 - Dependabot (`.github/dependabot.yml`) propone las actualizaciones de las acciones de GitHub y de Claude Code del CI, y espera 7 días después de cada versión nueva antes de proponerla.
+
+### Permisos
+
+- Sin cambios: el Guardián corre en los mismos momentos y lee, escribe y ejecuta lo mismo que en la 0.4.0. Los archivos nuevos (`package.json`, ESLint, CodeQL, Dependabot y las pruebas) son solo para desarrollar y no se ejecutan al usar el plugin.
 
 ## [0.4.0] - 2026-12-10
 

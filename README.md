@@ -8,7 +8,7 @@ Plugin de Claude Code en español, enfocado en seguridad y transparencia. Sin te
 
 En los Llanos, el cabrestero es el llanero que va al frente de la punta de ganado y la guía por el camino. Este plugin cumple ese papel dentro de Claude Code: revisa cada acción delicada antes de que ocurra, te dice qué encontró y te deja decidir.
 
-> **Estado:** versión 0.4.0. Incluye el primer módulo, el **Guardián**. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** versión 0.4.1. Incluye el primer módulo, el **Guardián**. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
 
 ## Por qué Cabrestero
 

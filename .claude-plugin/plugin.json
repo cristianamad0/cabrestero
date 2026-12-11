@@ -1,7 +1,7 @@
 {
   "name": "cabrestero",
   "displayName": "Cabrestero",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Plugin de Claude Code en español, enfocado en seguridad y transparencia. Incluye el Guardián: te pregunta antes de que Claude lea, busque o escriba archivos con secretos (.env, llaves privadas, carpetas de credenciales), vuelque variables de entorno o deje una clave real (GitHub, AWS, Stripe, Wompi, Mercado Pago...) escrita en tu código, y detiene un mensaje tuyo que traiga una de esas claves. Avisos en español o en inglés. Sin telemetría y sin llamadas de red.",
   "author": {
     "name": "Cristian Amado",
