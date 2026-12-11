@@ -160,6 +160,8 @@ Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). L
 
 ## Hoja de ruta
 
+El plan para 2027, en orden de prioridad y con lo que Cabrestero no va a hacer, está en [ROADMAP.md](ROADMAP.md). En resumen:
+
 - **Guardián:** avisar cuando el sandbox de Claude Code esté apagado (hoy Claude Code no les pasa ese dato a los hooks, y leerlo de tu configuración rompería la regla de no abrir archivos) y llevar un registro local de las acciones, opcional.
 - **Auditor de plugins:** revisar otros plugins antes de instalarlos y entregar un informe de permisos.
 - **Módulos opcionales:** flujo de trabajo con PRs, repos profesionales, publicación de paquetes, modo tutor y "Hecho para Colombia".
@@ -182,6 +184,8 @@ El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, pasa ESL
 ## Contribuir
 
 Los errores, los falsos positivos y las ideas se reportan en los [issues](https://github.com/cristianamad0/cabrestero/issues/new/choose), con su plantilla; los problemas de seguridad, en privado, como dice [SECURITY.md](SECURITY.md). Para proponer un cambio, lee [CONTRIBUTING.md](CONTRIBUTING.md): explica el proceso y qué necesita un cambio para entrar, empezando por sus pruebas. Puedes escribir en español o en inglés.
+
+El proyecto sigue un [código de conducta](CODE_OF_CONDUCT.md), y [GOVERNANCE.md](GOVERNANCE.md) explica cómo se toman las decisiones y quién tiene cada rol.
 
 ## Licencia
 
