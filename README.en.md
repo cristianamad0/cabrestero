@@ -1,0 +1,190 @@
+# Cabrestero
+
+[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Español](README.md) · English
+
+A Claude Code plugin made in Spanish, focused on security and transparency. No telemetry, no network calls, and every permission documented.
+
+In the Colombian Llanos, the *cabrestero* is the cowhand who rides at the front of the herd and leads it along the trail. This plugin plays that role inside Claude Code: it checks each sensitive action before it happens, tells you what it found, and lets you decide.
+
+> **Status:** version 0.4.0. It includes the first module, the **Guardian**. The other modules are on the [roadmap](#roadmap).
+
+## Why Cabrestero
+
+Before writing any code, we reviewed what users criticize about other security plugins and hooks for Claude Code. Cabrestero answers those complaints:
+
+| Common complaint | How Cabrestero handles it |
+| --- | --- |
+| Warnings for everything, even when writing Markdown | It only steps in for files that usually hold secrets, environment variable dumps, and keys with a known format. It does not guess from "entropy". The tests include the normal files, commands and text that must not trigger a warning |
+| Warnings that don't say which plugin they come from or how to turn them off | Every message starts with "Cabrestero · Guardian", says what it found and how to turn it off, and fits in the permission dialog without scrolling |
+| Rules you can't override, which end up disabled | By default it **asks you** and you decide. Full blocking is optional (strict mode) |
+| Python dependencies, cloud accounts, or data sent to a server | It only needs Node.js. Everything runs on your machine, with no account and no network. CI tests it on Windows, macOS and Linux |
+| Hundreds of rules nobody can audit | Three code files, and what each piece does is in [PERMISOS.md](PERMISOS.md) (Spanish) |
+
+## What it protects and what it doesn't
+
+Cabrestero reduces risk; it does not remove it. Before installing it, check what it does and where it stops.
+
+| Cabrestero does | Cabrestero does not |
+| --- | --- |
+| Ask you before Claude reads, searches or writes `.env` files, private keys, certificates and credential folders | Remove a secret that is already in the conversation: if you pasted it or Claude wrote it, Claude already knows it |
+| Ask you before a command that names those files or may print environment variables with secrets (`printenv`, `env`, `echo $API_KEY`, `docker compose config`) | Stop someone who deliberately works around the filters, for example with a script that opens the file without naming it, nor check searches over a whole folder |
+| Ask you before Claude writes into a file a real key with a known format: GitHub, AWS, Stripe, OpenAI, Anthropic, Slack, npm, Wompi, Mercado Pago, private keys and others | Recognize every secret: loose passwords, keys without their own prefix, or keys inside Bash commands get through without a warning |
+| Stop a message of yours that contains one of those keys, before it reaches Claude | Delete that message from your machine: it may stay in Claude Code's local history |
+| In strict mode, block Claude from reading or searching those files | Replace Claude Code's sandbox, a container or a virtual machine |
+| Explain every warning, in Spanish or English, with the file and the reason | Protect against flaws in Claude Code itself or in other installed plugins |
+| Send no data anywhere: no telemetry and no network calls, and CI checks this on every change | Step in if Node.js is not installed or the hook fails: in that case Claude Code lets the action through and shows a `hook failed` notice |
+
+## Installation
+
+In Claude Code:
+
+```text
+/plugin marketplace add cristianamad0/cabrestero
+/plugin install cabrestero@cabrestero
+```
+
+Requirements: Node.js 20 or later on your `PATH`, because the Guardian runs with `node`. The plugin passes `claude plugin validate --strict` with Claude Code 2.1.341 and 2.1.345.
+
+Before installing you can read everything that runs on your machine: `hooks/hooks.json` and the three files in `scripts/`.
+
+**Updating** from an earlier version: in the desktop app, open Settings → Plugins → Cabrestero → **Update**. From the terminal:
+
+```bash
+claude plugin marketplace update cabrestero
+claude plugin update cabrestero@cabrestero
+```
+
+Then start a new session, because hooks are loaded at startup.
+
+To get the warnings in English, turn on the **Mensajes en inglés (English messages)** option in `/config`.
+
+## The Guardian
+
+It runs before every call to these tools and decides like this:
+
+| Tool | If the call touches something sensitive | In strict mode |
+| --- | --- | --- |
+| `Read`, `Grep` | Asks you whether to continue | Blocks it and explains the reason to Claude |
+| `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | Asks you whether to continue, because of the file or because of a real key in the text | Asks you whether to continue |
+| `Bash`, `PowerShell` | Asks you whether to continue | Asks you whether to continue |
+| `Glob` and the rest | Does not step in. `Glob` only lists names; it reads no content | Does not step in |
+
+This is what you see when Claude wants to read a `.env` (with English messages on):
+
+> Cabrestero · Guardian: .env looks like an environment variables file and may hold secrets. If you allow it, its contents enter the conversation. Turn it off in /plugin.
+
+**Sensitive files:**
+
+- `.env`, `.env.*`, `*.env` and `.envrc`, except the templates `.env.example`, `.env.sample`, `.env.template`, `.env.dist` and `.env.defaults`.
+- Private SSH keys: `id_rsa`, `id_ed25519`, `id_ecdsa` and `id_dsa`. Not the `.pub` files.
+- Keys and certificates: `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore` and `*.ppk`.
+- Credential folders: `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.config/gcloud/`, `.config/gh/` and `.docker/config.json`.
+- Credential files: `.git-credentials`, `.netrc`, `_netrc`, `.pgpass`, `.npmrc`, `.pypirc` and `credentials.json`.
+
+**Commands that dump environment variables:** many tools load `.env` into environment variables, so printing them can show your secrets without naming the file. The Guardian asks before `printenv` and `env` with no arguments, `export -p`, `docker compose config`, `Get-ChildItem env:`, and any variable whose name contains `KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `AUTH` or `CREDENTIAL`, such as `$GITHUB_TOKEN`. It lets `printenv PATH`, `echo $HOME` or `env DEBUG=1 npm test` through.
+
+It recognizes Linux, macOS and Windows paths, regardless of case.
+
+### Keys in what Claude writes
+
+Besides the path, the Guardian checks the text Claude is about to write and asks you if it finds a real key. That way a key doesn't end up written in your code and, from there, in git.
+
+> Cabrestero · Guardian: Claude is about to write what looks like a live Stripe secret key to config.js (sk_live_…, 32 characters, line 3). It could end up in git; use an environment variable instead. Turn it off in /config.
+
+The message only shows the start of the key and its length, never the whole key. If a file name contains a key, it is masked the same way.
+
+**Formats it recognizes:** private keys (`-----BEGIN … PRIVATE KEY-----`), AWS access keys, GitHub, GitLab, Slack, npm, PyPI and Hugging Face tokens, Slack webhooks, live Stripe secret keys, OpenAI, Anthropic and SendGrid keys, Telegram bot tokens, Wompi production private keys and secrets, and Mercado Pago access tokens.
+
+**To avoid needless warnings:**
+
+- It only recognizes formats with their own prefix; it does not guess from how random a piece of text looks.
+- It does not flag test keys (`sk_test_`, `prv_test_`) or public keys (Wompi's `pub_prod_`, or Google's `AIza…` keys, which usually live in the frontend).
+- It ignores sample values such as `EXAMPLE` or `xxxxxx`.
+- In `Edit`, it does not ask about a key that was already in the text being replaced.
+
+### Keys you paste into the chat
+
+If you send a message that contains a real key in one of those formats, the Guardian stops it before it reaches Claude:
+
+> Cabrestero · Guardian: your message was not sent because it seems to contain a GitHub token (ghp_…, 40 characters). Remove it and send again: whatever Claude reads stays in the chat. Turn it off in /config.
+
+The warning repeats neither your message nor the key. What it cannot do is delete it from your machine: the text may stay in Claude Code's local history. If you really need to send a key, turn off the **Avisar si pegas una clave en el chat** option.
+
+**Known false positive:** a command such as `echo ".env" >> .gitignore` also asks, because it names `.env`. This is on purpose: asking too often is better than too rarely.
+
+### Configuration
+
+- **Options:** in Claude Code, open `/config` or run `/plugin configure cabrestero@cabrestero`.
+  - **Modo estricto** (strict mode, off by default): blocks reading and searching sensitive files instead of asking.
+  - **Revisar claves en lo que Claude escribe** (check keys in what Claude writes, on by default): turn it off if you don't want the key check on files.
+  - **Avisar si pegas una clave en el chat** (warn when you paste a key in the chat, on by default): turn it off if you need to send Claude a key.
+  - **Mensajes en inglés** (English messages, off by default): the warnings come in English.
+- **Turn it off for one session:** start Claude Code with the variable `CABRESTERO_GUARDIAN=apagado`.
+- **Turn it off completely:** disable the plugin in `/plugin`.
+
+## Strengthen the protection
+
+The Guardian is one more layer, not the only one. Claude Code has two protections of its own that complement it:
+
+1. **Permission rules**, enforced by Claude Code itself. For example, in `~/.claude/settings.json`:
+
+   ```json
+   {
+     "permissions": {
+       "deny": [
+         "Read(./.env)",
+         "Read(./.env.*)",
+         "Read(~/.ssh/**)",
+         "Read(~/.aws/**)"
+       ]
+     }
+   }
+   ```
+
+   `Read(./.env.*)` also blocks `.env.example`; adjust the list to your project. Details in the [official permissions guide](https://code.claude.com/docs/en/permissions).
+
+2. **Sandbox**, enforced by the operating system on Bash commands. Turn it on with the [official sandboxing guide](https://code.claude.com/docs/en/sandboxing). It does not work natively on Windows: use WSL2 or a container.
+
+And one golden rule: don't paste secrets to Claude in the chat. The Guardian stops keys with a known format, but it does not recognize a loose password, and once something is in the conversation no plugin can protect it.
+
+## Transparency
+
+- [PERMISOS.md](PERMISOS.md) says what each piece reads, writes and runs, and [PRIVACIDAD.md](PRIVACIDAD.md) what happens to your data: nothing leaves your machine. Both are in Spanish; PRIVACIDAD.md ends with an English summary.
+- The manifest declares that the plugin connects to no server (`"network": { "hosts": [] }`), and `claude plugin validate` shows it.
+- The code that runs on your machine imports no Node module. CI fails if that changes or if anything that could use the network shows up ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- Every version notes in the [CHANGELOG](CHANGELOG.md) which permissions changed.
+
+## Security
+
+To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero).
+
+## Roadmap
+
+- **Guardian:** warn when Claude Code's sandbox is off (today Claude Code does not pass that to hooks, and reading it from your settings would break the rule of not opening files) and keep an optional local log of actions.
+- **Plugin auditor:** review other plugins before installing them and produce a permissions report.
+- **Optional modules:** pull-request workflow, professional repositories, package publishing, tutor mode, and "Made for Colombia".
+
+## Development
+
+```bash
+npm test                            # tests and fuzzing (node --test, no dependencies)
+npm run verificar                   # checks that the code doesn't use the network
+claude plugin validate . --strict   # official validation
+claude --plugin-dir .               # try it without installing
+```
+
+To check the style with ESLint, first install the development tools with `npm ci --prefix .github/validar`, then run `npm run lint`.
+
+The fuzzer (`test/fuzz.test.mjs`) throws thousands of random and crafted inputs at the Guardian, with a seed so any failure can be reproduced; `CABRESTERO_FUZZ_ITERACIONES=200000 npm test` runs a long session. The tests cover 100% of the plugin's lines.
+
+CI runs the tests on Windows, macOS and Linux with Node 20, 22 and 26, runs ESLint with strict rules, and validates the plugin with a hash-pinned Claude Code version in `.github/validar/package-lock.json`. Dependabot proposes updates, and CodeQL checks the code and the workflows on every pull request.
+
+## Contributing
+
+Report bugs, false positives and ideas through the [issues](https://github.com/cristianamad0/cabrestero/issues/new/choose), using their templates, and security problems privately as described in SECURITY.md. To propose a change, read [CONTRIBUTING.md](CONTRIBUTING.md), which ends with an English summary: it explains the process and what a change needs to get in, starting with its tests. Issues and pull requests in English are welcome.
+
+## License
+
+[MIT](LICENSE).
