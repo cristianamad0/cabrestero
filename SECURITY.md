@@ -4,6 +4,25 @@
 
 Solo la última versión publicada recibe correcciones. Si usas una anterior, actualiza antes de reportar.
 
+## Verificar una versión
+
+Desde la 0.4.2, cada release trae tres archivos que adjunta el workflow [`release.yml`](.github/workflows/release.yml) al publicarse:
+
+- `cabrestero-vX.Y.Z.tar.gz`: el código exacto del tag.
+- `cabrestero-vX.Y.Z.tar.gz.sha256`: su huella SHA-256.
+- `cabrestero-vX.Y.Z.tar.gz.sigstore.json`: la atestación de procedencia firmada con [Sigstore](https://www.sigstore.dev/). No hay una llave privada guardada en ningún lado: el certificado de la firma identifica al workflow y al tag que la produjeron.
+
+Para comprobar que el paquete viene de este repositorio y de ese workflow, descarga el paquete y su firma, y usa la [CLI de GitHub](https://cli.github.com/):
+
+```bash
+gh attestation verify cabrestero-vX.Y.Z.tar.gz \
+  --bundle cabrestero-vX.Y.Z.tar.gz.sigstore.json \
+  --repo cristianamad0/cabrestero \
+  --signer-workflow cristianamad0/cabrestero/.github/workflows/release.yml
+```
+
+Sin `--bundle`, la CLI busca la atestación en GitHub. Para comparar con lo que instalaste, el contenido del paquete es el mismo del tag `vX.Y.Z` del repositorio.
+
 ## Cómo reportar una vulnerabilidad
 
 **No abras un issue público.** Repórtala en privado en [github.com/cristianamad0/cabrestero/security/advisories/new](https://github.com/cristianamad0/cabrestero/security/advisories/new), que es la opción *Report a vulnerability* de la pestaña *Security* ([cómo funciona](https://docs.github.com/es/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)). Incluye la versión de Cabrestero, la versión de Claude Code, tu sistema operativo, cómo reproducirlo y qué impacto tiene.
