@@ -4,6 +4,12 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
+## [Sin publicar]
+
+### Cambiado
+
+- Se retira el ícono (`assets/icono.png` y `assets/icono.svg`) y el campo `icon` del manifiesto. El plugin queda sin ícono hasta tener uno propio, antes de enviarlo al directorio de Claude.
+
 ## [0.4.0] - 2026-12-10
 
 ### Agregado
