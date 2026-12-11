@@ -12,3 +12,4 @@
 - [ ] `npm test`, `npm run lint` y `npm run verificar` pasan.
 - [ ] Los avisos nuevos tienen versión en español y en inglés, y no muestran claves completas.
 - [ ] Anoté el cambio en el CHANGELOG, en "Sin publicar".
+- [ ] Mis commits llevan `Signed-off-by` (`git commit -s`), como pide CONTRIBUTING.md.

@@ -1,6 +1,6 @@
 # Cómo contribuir a Cabrestero
 
-Gracias por querer mejorar Cabrestero. Esta guía dice cómo reportar errores, cómo proponer cambios y qué necesita un cambio para entrar.
+Gracias por querer mejorar Cabrestero. Esta guía dice cómo reportar errores, cómo proponer cambios y qué necesita un cambio para entrar. Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md); [GOVERNANCE.md](GOVERNANCE.md) explica cómo se toman las decisiones.
 
 ## Obtener Cabrestero
 
@@ -27,6 +27,10 @@ Puedes escribir en español o en inglés. *Issues and pull requests in English a
 5. El CI tiene que pasar en Windows, macOS y Linux. El mantenedor revisa el PR antes de unirlo.
 
 Al contribuir, aceptas que tu aporte se publique bajo la [licencia MIT](LICENSE) del proyecto.
+
+### Certificado de origen (DCO)
+
+Cada commit lleva la línea `Signed-off-by` con tu nombre y tu correo. Con ella certificas que tienes derecho a aportar ese código bajo la licencia del proyecto, como dice el [Developer Certificate of Origin 1.1](https://developercertificate.org/). Git la agrega solo con `git commit -s`.
 
 ## Qué necesita un cambio para entrar
 
@@ -69,4 +73,4 @@ Cabrestero usa [versionado semántico](https://semver.org/lang/es/). La versión
 
 ## In English
 
-Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. To contribute: fork, branch from `main`, one pull request per change, CI green. Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), start new code files with the SPDX header (`reuse lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.
+Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. Participation is covered by the code of conduct (CODE_OF_CONDUCT.md) and decisions follow GOVERNANCE.md. To contribute: fork, branch from `main`, one pull request per change, CI green, and sign off every commit (`git commit -s`, Developer Certificate of Origin 1.1). Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), start new code files with the SPDX header (`reuse lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.

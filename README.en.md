@@ -162,6 +162,8 @@ To report a vulnerability privately, use [GitHub's private vulnerability reporti
 
 ## Roadmap
 
+The 2027 plan, in priority order and with what Cabrestero will not do, is in [ROADMAP.md](ROADMAP.md). In short:
+
 - **Guardian:** warn when Claude Code's sandbox is off (today Claude Code does not pass that to hooks, and reading it from your settings would break the rule of not opening files) and keep an optional local log of actions.
 - **Plugin auditor:** review other plugins before installing them and produce a permissions report.
 - **Optional modules:** pull-request workflow, professional repositories, package publishing, tutor mode, and "Made for Colombia".
@@ -184,6 +186,8 @@ CI runs the tests on Windows, macOS and Linux with Node 20, 22 and 26, runs ESLi
 ## Contributing
 
 Report bugs, false positives and ideas through the [issues](https://github.com/cristianamad0/cabrestero/issues/new/choose), using their templates, and security problems privately as described in SECURITY.md. To propose a change, read [CONTRIBUTING.md](CONTRIBUTING.md), which ends with an English summary: it explains the process and what a change needs to get in, starting with its tests. Issues and pull requests in English are welcome.
+
+The project follows a [code of conduct](CODE_OF_CONDUCT.md), and [GOVERNANCE.md](GOVERNANCE.md) explains how decisions are made and who holds each role.
 
 ## License
 
