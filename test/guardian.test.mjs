@@ -266,10 +266,10 @@ test('Claves: Write pregunta, dice la línea y no repite la clave', () => {
   const content = ['// pagos', 'export const config = {', `  llave: '${CLAVES.stripe}',`, '};'].join('\n');
   const r = evaluar(llamada('Write', { file_path: '/home/ana/proyecto/src/config.js', content }));
   assert.equal(r.decision, 'ask');
-  assert.match(r.motivo, /^Cabrestero · Guardián \(plugin\): Claude quiere escribir en config\.js algo que parece una clave real/);
+  assert.match(r.motivo, /^Cabrestero · Guardián: Claude va a escribir en config\.js lo que parece/);
   assert.match(r.motivo, /una clave secreta de Stripe de producción \(sk_live_…, 32 caracteres, línea 3\)\./);
-  assert.match(r.motivo, /variable de entorno o de un gestor de secretos/);
-  assert.match(r.motivo, /Revisar claves en lo que Claude escribe/);
+  assert.match(r.motivo, /mejor usa una variable de entorno/);
+  assert.match(r.motivo, /Se apaga en \/config\.$/);
   assert.ok(!r.motivo.includes(CLAVES.stripe));
 });
 
@@ -277,9 +277,9 @@ test('Claves: cuenta cuántas encontró y avisa en archivos de ejemplo', () => {
   const content = `A=${CLAVES.github}\nB=${CLAVES.aws}\nC=${CLAVES.npm}\n`;
   const r = evaluar(llamada('Write', { file_path: 'C:\\proyecto\\.env.example', content }));
   assert.equal(r.decision, 'ask');
-  assert.match(r.motivo, /en \.env\.example algo que parece una clave real: un token de GitHub .* y 2 más\./);
-  assert.match(r.motivo, /suelen subirse a git/);
-  assert.match(r.motivo, /valor vacío o de ejemplo/);
+  assert.match(r.motivo, /en \.env\.example lo que parece un token de GitHub .* y 2 más\./);
+  assert.match(r.motivo, /Las plantillas suelen subirse a git/);
+  assert.match(r.motivo, /deja el valor vacío/);
 });
 
 test('Claves: Edit solo pregunta por claves nuevas', () => {
@@ -343,15 +343,15 @@ test('No interviene en otras herramientas ni con entradas raras', () => {
 
 test('Los mensajes dicen qué encontró, que viene del plugin y cómo apagarlo', () => {
   const leer = evaluar(llamada('Read', { file_path: '/home/ana/proyecto/.env' }));
-  assert.match(leer.motivo, /^Cabrestero · Guardián \(plugin\): Claude quiere leer \.env \(parece un archivo \.env\)\./);
-  assert.match(leer.motivo, /el resultado entra a la conversación/);
-  assert.match(leer.motivo, /desactiva el plugin Cabrestero en \/plugin/);
+  assert.match(leer.motivo, /^Cabrestero · Guardián: \.env parece un archivo de variables de entorno y puede tener secretos\./);
+  assert.match(leer.motivo, /su contenido entra a la conversación/);
+  assert.match(leer.motivo, /Se apaga en \/plugin\.$/);
 
   const escribir = evaluar(llamada('Write', { file_path: '/home/ana/proyecto/.env', content: 'A=1' }));
-  assert.match(escribir.motivo, /Claude quiere escribir en \.env/);
+  assert.match(escribir.motivo, /Revisa lo que Claude va a escribir/);
 
   const comando = evaluar(llamada('Bash', { command: 'printenv' }));
-  assert.match(comando.motivo, /Este comando toca printenv \(parece un volcado de variables de entorno\)/);
+  assert.match(comando.motivo, /este comando toca printenv, que parece un volcado de variables de entorno/);
 
   const estricto = evaluar(llamada('Read', { file_path: '/home/ana/proyecto/.env' }), ESTRICTO);
   assert.match(estricto.motivo, /modo estricto/);
@@ -359,7 +359,7 @@ test('Los mensajes dicen qué encontró, que viene del plugin y cómo apagarlo',
 });
 
 test('rutaSensible, buscarSensible y buscarVariables devuelven qué coincidió', () => {
-  assert.deepEqual(rutaSensible('/a/b/.env'), { nombre: 'un archivo .env', coincidencia: '.env' });
+  assert.deepEqual(rutaSensible('/a/b/.env'), { nombre: 'un archivo de variables de entorno', coincidencia: '.env' });
   assert.deepEqual(buscarSensible('openssl x509 -in certs/api.pem'), {
     nombre: 'una llave o un certificado',
     coincidencia: 'certs/api.pem'.split('/').pop(),
@@ -444,4 +444,19 @@ test('Script: pregunta por una clave en el código y respeta revisar_claves=fals
   const apagada = correr(entrada, { CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'false' });
   assert.equal(apagada.status, 0);
   assert.equal(apagada.stdout, '');
+});
+
+test('Los avisos que ve la persona caben en la ventana de permisos', () => {
+  // La ventana de Claude Code muestra unas tres líneas sin desplazarse.
+  const avisos = [
+    evaluar(llamada('Read', { file_path: '/home/ana/proyecto/.env.production' })),
+    evaluar(llamada('Grep', { pattern: 'X', path: '/home/ana/.ssh/id_ed25519' })),
+    evaluar(llamada('Bash', { command: 'docker compose config' })),
+    evaluar(llamada('Write', { file_path: '/home/ana/.aws/credentials', content: 'x' })),
+    evaluar(llamada('Write', { file_path: '/home/ana/proyecto/src/configuracion.js', content: CLAVES.wompiIntegridad })),
+  ];
+  for (const aviso of avisos) {
+    assert.equal(aviso.decision, 'ask');
+    assert.ok(aviso.motivo.length <= 240, `${aviso.motivo.length} caracteres: ${aviso.motivo}`);
+  }
 });

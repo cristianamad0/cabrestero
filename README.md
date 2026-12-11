@@ -15,7 +15,7 @@ Antes de escribir código revisamos qué critican los usuarios de otros plugins 
 | Lo que se suele criticar | Cómo lo resuelve Cabrestero |
 | --- | --- |
 | Avisos por todo, hasta al escribir un Markdown | Solo interviene con archivos que suelen tener secretos, con volcados de variables de entorno y con claves que tienen un formato conocido. No adivina por "entropía". Las pruebas incluyen los archivos, comandos y textos normales que no deben generar avisos |
-| Avisos que no dicen de qué plugin vienen ni cómo quitarlos | Cada mensaje empieza con "Cabrestero · Guardián (plugin)" y dice cómo desactivarlo |
+| Avisos que no dicen de qué plugin vienen ni cómo quitarlos | Cada mensaje empieza con "Cabrestero · Guardián", dice qué encontró y cómo apagarlo, y cabe en la ventana de permisos sin desplazarse |
 | Reglas imposibles de saltar, que terminan desactivadas | Por defecto **te pregunta** y tú decides. El bloqueo total es opcional (modo estricto) |
 | Dependencias de Python, cuentas en la nube o datos enviados a un servidor | Solo necesita Node.js. Todo corre en tu equipo, sin cuenta y sin red. El CI lo prueba en Windows, macOS y Linux |
 | Cientos de reglas que nadie puede auditar | Tres archivos de código, y lo que hace cada pieza está en [PERMISOS.md](PERMISOS.md) |
@@ -68,7 +68,7 @@ Corre antes de cada llamada a estas herramientas y decide así:
 
 Esto es lo que ves cuando Claude quiere leer un `.env`:
 
-> Cabrestero · Guardián (plugin): Claude quiere leer .env (parece un archivo .env). Puede contener secretos y, si lo permites, el resultado entra a la conversación. ¿Lo permites? Para apagarlo, desactiva el plugin Cabrestero en /plugin.
+> Cabrestero · Guardián: .env parece un archivo de variables de entorno y puede tener secretos. Si lo permites, su contenido entra a la conversación. Se apaga en /plugin.
 
 **Archivos sensibles:**
 
@@ -86,7 +86,7 @@ Reconoce rutas de Linux, macOS y Windows, sin importar mayúsculas.
 
 Además de mirar la ruta, el Guardián revisa el texto que Claude va a escribir y te pregunta si encuentra una clave real. Así una clave no termina escrita en tu código y, de ahí, en git.
 
-> Cabrestero · Guardián (plugin): Claude quiere escribir en config.js algo que parece una clave real: una clave secreta de Stripe de producción (sk_live_…, 32 caracteres, línea 3). Si queda en el archivo puede terminar en git, en un respaldo o en una captura de pantalla; lo recomendable es leerla de una variable de entorno o de un gestor de secretos. ¿Lo permites? …
+> Cabrestero · Guardián: Claude va a escribir en config.js lo que parece una clave secreta de Stripe de producción (sk_live_…, 32 caracteres, línea 3). Puede terminar en git; mejor usa una variable de entorno. Se apaga en /config.
 
 El mensaje muestra solo el comienzo de la clave y su largo, nunca la clave completa.
 

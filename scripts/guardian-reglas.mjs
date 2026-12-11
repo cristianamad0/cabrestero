@@ -20,7 +20,7 @@ const FIN = String.raw`(?=$|[\/\s'"\x60)(|&;<>,*?\]])`;
 
 const REGLAS = [
   {
-    nombre: 'un archivo .env',
+    nombre: 'un archivo de variables de entorno',
     // .env, .env.local, .env.production... pero no process.env ni foo.env
     // dentro de un comando (para eso está la regla de rutas).
     regex: /(?<![\w$])\.env(?:\.[\w-]+)*(?![\w])/g,
@@ -109,7 +109,7 @@ export function rutaSensible(ruta) {
   const encontrada = buscarSensible(ruta);
   if (encontrada) return encontrada;
   const base = normalizar(ruta).split('/').pop();
-  if (/^[^.][^/]*\.env$/.test(base)) return { nombre: 'un archivo .env', coincidencia: base };
+  if (/^[^.][^/]*\.env$/.test(base)) return { nombre: 'un archivo de variables de entorno', coincidencia: base };
   return null;
 }
 
@@ -136,9 +136,11 @@ const COMANDOS = new Set(['Bash', 'PowerShell']);
 const LECTURAS = new Set(['Read', 'Grep']);
 // MultiEdit solo existe en algunas versiones de Claude Code.
 const ESCRITURAS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-const DESACTIVAR = 'Para apagarlo, desactiva el plugin Cabrestero en /plugin.';
-const DESACTIVAR_CLAVES =
-  'Si no quieres esta revisión, apaga la opción "Revisar claves en lo que Claude escribe" del plugin Cabrestero en /config.';
+// Los mensajes son cortos a propósito: la ventana de permisos de Claude Code
+// muestra unas tres líneas sin desplazarse, y lo importante va primero.
+const PREFIJO = 'Cabrestero · Guardián:';
+const DESACTIVAR = 'Se apaga en /plugin.';
+const DESACTIVAR_CLAVES = 'Se apaga en /config.';
 
 /** Ruta del archivo que una herramienta de escritura va a cambiar. */
 function rutaDeEscritura(datos) {
@@ -180,15 +182,13 @@ function avisoDeClave(herramienta, datos) {
   const mas = clave.total > 1 ? ` y ${clave.total - 1} más` : '';
   // Las plantillas (.env.example...) no pasan por la regla de rutas sensibles.
   const riesgo = /^\.env\.[\w-]+$/i.test(archivo)
-    ? 'Los archivos de ejemplo como este suelen subirse a git, así que la clave quedaría a la vista de quien vea el repositorio; ' +
-      'lo recomendable es dejar un valor vacío o de ejemplo.'
-    : 'Si queda en el archivo puede terminar en git, en un respaldo o en una captura de pantalla; ' +
-      'lo recomendable es leerla de una variable de entorno o de un gestor de secretos.';
+    ? 'Las plantillas suelen subirse a git; mejor deja el valor vacío.'
+    : 'Puede terminar en git; mejor usa una variable de entorno.';
   return {
     decision: 'ask',
     motivo:
-      `Cabrestero · Guardián (plugin): Claude quiere escribir en ${archivo} algo que parece una clave real: ` +
-      `${clave.nombre} (${detalles.join(', ')})${mas}. ${riesgo} ¿Lo permites? ${DESACTIVAR_CLAVES}`,
+      `${PREFIJO} Claude va a escribir en ${archivo} lo que parece ${clave.nombre} ` +
+      `(${detalles.join(', ')})${mas}. ${riesgo} ${DESACTIVAR_CLAVES}`,
   };
 }
 
@@ -223,32 +223,31 @@ export function evaluar(entrada, opciones = {}) {
   }
   if (!hallazgo) return null;
 
-  const que = `${hallazgo.coincidencia} (parece ${hallazgo.nombre})`;
+  const { coincidencia: c, nombre } = hallazgo;
 
   if (LECTURAS.has(herramienta) && opciones.estricto) {
+    // Este mensaje lo lee Claude, no la persona, así que puede ser más largo.
     return {
       decision: 'deny',
       motivo:
-        `Cabrestero · Guardián (plugin, modo estricto) bloqueó ${herramienta} sobre ${que} porque puede contener secretos. ` +
+        `Cabrestero · Guardián (plugin, modo estricto) bloqueó ${herramienta} sobre ${c} (parece ${nombre}) porque puede contener secretos. ` +
         'No intentes leerlo por otro camino por tu cuenta. Si la persona necesita ese dato, puede abrir el archivo ella misma ' +
         'o quitar el modo estricto en la configuración del plugin Cabrestero (/plugin).',
     };
   }
 
-  let accion;
-  if (herramienta === 'Read') accion = `Claude quiere leer ${que}`;
-  else if (herramienta === 'Grep') accion = `Claude quiere buscar dentro de ${que}`;
-  else if (COMANDOS.has(herramienta)) accion = `Este comando toca ${que}`;
-  else accion = `Claude quiere escribir en ${que}`;
+  let motivo;
+  if (herramienta === 'Read') {
+    motivo = `${c} parece ${nombre} y puede tener secretos. Si lo permites, su contenido entra a la conversación.`;
+  } else if (herramienta === 'Grep') {
+    motivo = `${c} parece ${nombre} y puede tener secretos. Si lo permites, lo que encuentre entra a la conversación.`;
+  } else if (COMANDOS.has(herramienta)) {
+    motivo = `este comando toca ${c}, que parece ${nombre}. Si lo permites, lo que muestre entra a la conversación.`;
+  } else {
+    motivo = `${c} parece ${nombre} y puede tener secretos. Revisa lo que Claude va a escribir.`;
+  }
 
-  const consecuencia = ESCRITURAS.has(herramienta)
-    ? 'Puede contener secretos.'
-    : 'Puede contener secretos y, si lo permites, el resultado entra a la conversación.';
-
-  return {
-    decision: 'ask',
-    motivo: `Cabrestero · Guardián (plugin): ${accion}. ${consecuencia} ¿Lo permites? ${DESACTIVAR}`,
-  };
+  return { decision: 'ask', motivo: `${PREFIJO} ${motivo} ${DESACTIVAR}` };
 }
 
 /** Arma el JSON que Claude Code espera de un hook PreToolUse. */
