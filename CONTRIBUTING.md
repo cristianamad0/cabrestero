@@ -1,0 +1,70 @@
+# Cómo contribuir a Cabrestero
+
+Gracias por querer mejorar Cabrestero. Esta guía dice cómo reportar errores, cómo proponer cambios y qué necesita un cambio para entrar.
+
+## Obtener Cabrestero
+
+La instalación está en el [README](README.md#instalación). El código está en [github.com/cristianamad0/cabrestero](https://github.com/cristianamad0/cabrestero).
+
+## Reportar un error o proponer una idea
+
+Abre un [issue](https://github.com/cristianamad0/cabrestero/issues/new/choose) con la plantilla que corresponda:
+
+- **Error:** algo no funciona como dice el README.
+- **Falso positivo:** el Guardián preguntó por algo que no tiene secretos. Incluye la herramienta (`Read`, `Bash`...) y la ruta o el comando, sin datos reales.
+- **Idea:** algo nuevo que te gustaría que hiciera.
+
+**Nunca pegues una clave, un token o un `.env` real en un issue.** Si encontraste una forma de saltarte el Guardián o cualquier otro problema de seguridad, no abras un issue público: sigue [SECURITY.md](SECURITY.md).
+
+Puedes escribir en español o en inglés. *Issues and pull requests in English are welcome.*
+
+## Proponer un cambio
+
+1. Para un cambio grande, abre primero un issue y conversemos el enfoque.
+2. Haz un fork y crea una rama desde `main`.
+3. Un PR por cambio: es más fácil de revisar y de deshacer.
+4. Llena la plantilla del PR, incluida la sección de permisos.
+5. El CI tiene que pasar en Windows, macOS y Linux. El mantenedor revisa el PR antes de unirlo.
+
+Al contribuir, aceptas que tu aporte se publique bajo la [licencia MIT](LICENSE) del proyecto.
+
+## Qué necesita un cambio para entrar
+
+### Pruebas
+
+Esta es la política de pruebas del proyecto: **todo cambio de comportamiento trae sus pruebas en el mismo PR.**
+
+- Una regla o un formato de clave nuevo trae al menos una prueba que lo detecta y otra con un caso parecido que no debe generar aviso, para cuidar los falsos positivos.
+- Un error corregido trae una prueba que fallaba antes de la corrección.
+- Las claves de prueba se arman en tiempo de ejecución, por pedazos (mira `CLAVES` en `test/guardian.test.mjs`). Así el repositorio no tiene cadenas con forma de clave real.
+- `npm test` corre las pruebas y el fuzzing. Las pruebas cubren el 100 % de las líneas de `scripts/`; un cambio no debe bajar esa cobertura. Para verla: `node --test --experimental-test-coverage test/guardian.test.mjs test/fuzz.test.mjs`.
+
+### Revisiones automáticas
+
+```bash
+npm test                           # pruebas y fuzzing
+npm ci --prefix .github/validar    # una vez: instala ESLint y Claude Code fijados por hash
+npm run lint                       # ESLint sin errores
+npm run verificar                  # el código del plugin no usa la red ni lanza procesos
+.github/validar/node_modules/.bin/claude plugin validate . --strict
+```
+
+### Reglas del plugin
+
+- **Sin dependencias en el código que corre en tu equipo.** Los archivos de `scripts/` solo importan archivos propios: nada de `node:`, npm, red, procesos ni `eval`. `npm run verificar` lo revisa.
+- **Transparencia.** Si el cambio altera lo que el plugin lee, escribe, ejecuta o qué variables de entorno usa, actualiza [PERMISOS.md](PERMISOS.md) y la sección "Permisos" del [CHANGELOG](CHANGELOG.md).
+- **Avisos cortos y en dos idiomas.** Un aviso que ve la persona cabe en unas tres líneas (una prueba falla si pasa de 240 caracteres) y tiene versión en español y en inglés (`TEXTOS` y `NOMBRES_EN` en `scripts/guardian-reglas.mjs`).
+- **Nunca mostrar una clave completa** en un aviso. El fuzzing lo revisa.
+- **CHANGELOG.** Anota el cambio en la sección "Sin publicar".
+
+### Estilo
+
+ESLint (`.github/validar/eslint.config.mjs`) define el estilo. Los comentarios y los mensajes del código van en español; también se aceptan en inglés.
+
+## Versiones
+
+Cabrestero usa [versionado semántico](https://semver.org/lang/es/). La versión está en `.claude-plugin/plugin.json` y cada versión publicada tiene su entrada en el CHANGELOG y su tag de git.
+
+## In English
+
+Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. To contribute: fork, branch from `main`, one pull request per change, CI green. Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.

@@ -1,0 +1,18 @@
+name: Idea
+description: Algo nuevo que te gustaría que hiciera Cabrestero.
+labels: [idea]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Cuéntanos el caso real en el que lo necesitarías.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cómo te imaginas que funcione
+  - type: markdown
+    attributes:
+      value: Cabrestero no usa la red ni guarda datos. Si tu idea lo necesitaría, cuéntalo y lo conversamos.
