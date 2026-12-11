@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
+Español · [English](README.en.md)
+
 Plugin de Claude Code en español, enfocado en seguridad y transparencia. Sin telemetría, sin llamadas de red y con cada permiso documentado.
 
 En los Llanos, el cabrestero es el llanero que va al frente de la punta de ganado y la guía por el camino. Este plugin cumple ese papel dentro de Claude Code: revisa cada acción delicada antes de que ocurra, te dice qué encontró y te deja decidir.
@@ -89,7 +91,7 @@ Además de mirar la ruta, el Guardián revisa el texto que Claude va a escribir 
 
 > Cabrestero · Guardián: Claude va a escribir en config.js lo que parece una clave secreta de Stripe de producción (sk_live_…, 32 caracteres, línea 3). Puede terminar en git; mejor usa una variable de entorno. Se apaga en /config.
 
-El mensaje muestra solo el comienzo de la clave y su largo, nunca la clave completa.
+El mensaje muestra solo el comienzo de la clave y su largo, nunca la clave completa. Si el nombre de un archivo trae una clave, también se oculta.
 
 **Formatos que reconoce:** llaves privadas (`-----BEGIN … PRIVATE KEY-----`), claves de acceso de AWS, tokens de GitHub, GitLab, Slack, npm, PyPI y Hugging Face, webhooks de Slack, claves secretas de Stripe en producción, claves de OpenAI, Anthropic y SendGrid, tokens de bots de Telegram, llaves privadas y secretos de Wompi en producción y access tokens de Mercado Pago.
 
@@ -187,4 +189,4 @@ Los errores, los falsos positivos y las ideas se reportan en los [issues](https:
 
 ## In English
 
-Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It also asks before Claude writes a real key with a known format (GitHub, AWS, Stripe live, OpenAI, Anthropic, Slack, Wompi, Mercado Pago, private keys...) into a file, and stops a message of yours that contains one before it reaches Claude, showing only the key's prefix and length; test keys, public keys and placeholders are ignored. Messages are in Spanish by default: turn on the **Mensajes en inglés (English messages)** option in `/config` to get them in English. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`.
+Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It also asks before Claude writes a real key with a known format (GitHub, AWS, Stripe live, OpenAI, Anthropic, Slack, Wompi, Mercado Pago, private keys...) into a file, and stops a message of yours that contains one before it reaches Claude, showing only the key's prefix and length; test keys, public keys and placeholders are ignored. Messages are in Spanish by default: turn on the **Mensajes en inglés (English messages)** option in `/config` to get them in English. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`. Full documentation in English: [README.en.md](README.en.md).
