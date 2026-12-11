@@ -63,6 +63,14 @@ reuse lint                         # cada archivo tiene copyright y licencia (pi
 - **Licencia en cada archivo.** Un archivo de código nuevo empieza con el encabezado SPDX, igual que los demás (las etiquetas `SPDX-FileCopyrightText` y `SPDX-License-Identifier`, con la licencia MIT). `reuse annotate` lo agrega y el CI lo revisa con REUSE.
 - **CHANGELOG.** Anota el cambio en la sección "Sin publicar".
 
+### Dependencias
+
+- **El plugin no tiene dependencias.** Lo que corre en tu equipo (`scripts/`) solo usa JavaScript de Node y archivos propios; `npm run verificar` lo revisa en cada cambio.
+- **Herramientas de desarrollo.** ESLint y la versión de Claude Code con la que se valida el plugin están en `.github/validar/package.json`, con versión exacta. El CI las instala con `npm ci` desde `package-lock.json`, que guarda el hash de cada paquete.
+- **Acciones de GitHub.** Se fijan por el SHA del commit, con la versión en un comentario.
+- **Antes de agregar una**, pregúntate si se puede resolver con pocas líneas propias. Si no, revisa que tenga mantenimiento activo, una licencia compatible con MIT y un buen historial de seguridad (por ejemplo, en [OpenSSF Scorecard](https://scorecard.dev/)), y explícalo en el PR.
+- **Seguimiento.** Dependabot propone cada semana las actualizaciones de las acciones y de las herramientas, con 7 días de espera después de cada versión nueva, y Scorecard revisa si alguna tiene vulnerabilidades conocidas.
+
 ### Estilo
 
 ESLint (`.github/validar/eslint.config.mjs`) define el estilo. Los comentarios y los mensajes del código van en español; también se aceptan en inglés.
@@ -73,4 +81,4 @@ Cabrestero usa [versionado semántico](https://semver.org/lang/es/). La versión
 
 ## In English
 
-Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. Participation is covered by the code of conduct (CODE_OF_CONDUCT.md) and decisions follow GOVERNANCE.md. To contribute: fork, branch from `main`, one pull request per change, CI green, and sign off every commit (`git commit -s`, Developer Certificate of Origin 1.1). Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), start new code files with the SPDX header (`reuse lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.
+Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. Participation is covered by the code of conduct (CODE_OF_CONDUCT.md) and decisions follow GOVERNANCE.md. To contribute: fork, branch from `main`, one pull request per change, CI green, and sign off every commit (`git commit -s`, Developer Certificate of Origin 1.1). Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`); development tools are pinned by hash and tracked by Dependabot, and a new one needs a reason in the pull request; keep ESLint clean (`npm run lint`), start new code files with the SPDX header (`reuse lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.
