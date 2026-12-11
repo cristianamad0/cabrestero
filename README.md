@@ -1,6 +1,6 @@
 # Cabrestero
 
-[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016/badge)](https://www.bestpractices.dev/projects/18016) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 Español · [English](README.en.md)
 
@@ -156,7 +156,7 @@ Y una regla de oro: no le pegues secretos a Claude en el chat. El Guardián deti
 
 ## Seguridad
 
-Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). Las prácticas del repositorio se miden con [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero).
+Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). Las prácticas del repositorio se miden con [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), y el proyecto tiene la insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) en el nivel Passing.
 
 ## Hoja de ruta
 
