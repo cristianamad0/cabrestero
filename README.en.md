@@ -1,6 +1,6 @@
 # Cabrestero
 
-[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/cabrestero/actions/workflows/ci.yml) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016/badge)](https://www.bestpractices.dev/projects/18016) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/cabrestero/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero) [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Español](README.md) · English
 
@@ -158,7 +158,7 @@ And one golden rule: don't paste secrets to Claude in the chat. The Guardian sto
 
 ## Security
 
-To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero).
+To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), and the project holds the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) badge at the passing level.
 
 ## Roadmap
 

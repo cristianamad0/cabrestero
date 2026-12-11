@@ -4,6 +4,12 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
+## [Sin publicar]
+
+### Agregado
+
+- Insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016), nivel Passing, en los dos README.
+
 ## [0.4.1] - 2026-12-11
 
 ### Corregido (encontrado con fuzzing)
