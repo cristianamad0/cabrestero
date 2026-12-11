@@ -58,6 +58,15 @@ claude plugin update cabrestero@cabrestero
 
 Then start a new session, because hooks are loaded at startup.
 
+**Uninstalling:** from the terminal, or with the plugin manager that `/plugin` opens inside Claude Code:
+
+```bash
+claude plugin uninstall cabrestero@cabrestero
+claude plugin marketplace remove cabrestero   # if you no longer need the marketplace
+```
+
+Cabrestero writes no files on your machine, so there is nothing else to clean up.
+
 To get the warnings in English, turn on the **Mensajes en inglés (English messages)** option in `/config`.
 
 ## The Guardian
@@ -159,6 +168,8 @@ And one golden rule: don't paste secrets to Claude in the chat. The Guardian sto
 ## Security
 
 To report a vulnerability privately, use [GitHub's private vulnerability reporting](https://github.com/cristianamad0/cabrestero/security/advisories/new) as described in [SECURITY.md](SECURITY.md) (Spanish). Reports in English are welcome. The repository's practices are measured with [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), and the project holds the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) badge at the passing level.
+
+[ARQUITECTURA.md](ARQUITECTURA.md) describes each piece of the plugin and how a check flows, and [ASEGURAMIENTO.md](ASEGURAMIENTO.md) is the assurance case: threats, trust boundaries and countermeasures for common weaknesses. Both end with an English summary.
 
 ## Roadmap
 

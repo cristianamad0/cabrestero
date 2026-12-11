@@ -58,6 +58,15 @@ claude plugin update cabrestero@cabrestero
 
 Después abre una sesión nueva, porque los hooks se cargan al iniciar.
 
+**Desinstalar:** desde la terminal, o con el administrador de plugins que abre `/plugin` dentro de Claude Code:
+
+```bash
+claude plugin uninstall cabrestero@cabrestero
+claude plugin marketplace remove cabrestero   # si ya no vas a usar el marketplace
+```
+
+Cabrestero no escribe archivos en tu equipo, así que no queda nada más que limpiar.
+
 ## El Guardián
 
 Corre antes de cada llamada a estas herramientas y decide así:
@@ -157,6 +166,8 @@ Y una regla de oro: no le pegues secretos a Claude en el chat. El Guardián deti
 ## Seguridad
 
 Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). Las prácticas del repositorio se miden con [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/cabrestero), y el proyecto tiene la insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016) en el nivel Passing.
+
+[ARQUITECTURA.md](ARQUITECTURA.md) describe cada pieza del plugin y cómo fluye una revisión, y [ASEGURAMIENTO.md](ASEGURAMIENTO.md) explica sus amenazas, sus límites de confianza y cómo contrarresta las debilidades más comunes.
 
 ## Hoja de ruta
 

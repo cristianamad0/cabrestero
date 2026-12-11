@@ -8,7 +8,20 @@ Solo la última versión publicada recibe correcciones. Si usas una anterior, ac
 
 **No abras un issue público.** Repórtala en privado en [github.com/cristianamad0/cabrestero/security/advisories/new](https://github.com/cristianamad0/cabrestero/security/advisories/new), que es la opción *Report a vulnerability* de la pestaña *Security* ([cómo funciona](https://docs.github.com/es/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)). Incluye la versión de Cabrestero, la versión de Claude Code, tu sistema operativo, cómo reproducirlo y qué impacto tiene.
 
-Respondo en un plazo de 7 días. Si se confirma, publico una versión corregida y lo anoto en el `CHANGELOG.md`.
+Respondo en un plazo de 7 días.
+
+## Qué pasa con tu reporte
+
+1. **Recibo y confirmo.** En 7 días te respondo en el mismo aviso privado que el reporte llegó y si pude reproducirlo.
+2. **Evalúo.** Decido la gravedad según lo que permite hacer y a quién afecta, y te cuento la conclusión.
+3. **Corrijo en privado.** La corrección se prepara en el aviso de seguridad de GitHub, con sus pruebas, sin publicar detalles antes de tiempo. Si quieres, puedes revisarla.
+4. **Publico.** Sale una versión corregida, se anota en el `CHANGELOG.md` y se publica el aviso de seguridad, con un CVE cuando corresponde.
+
+Si el reporte no se confirma, te explico por qué y cerramos el aviso.
+
+## Crédito
+
+Quien reporta una vulnerabilidad confirmada aparece con su nombre o su usuario de GitHub en el aviso de seguridad y en el `CHANGELOG.md` de la versión que la corrige, salvo que pida quedar en el anonimato.
 
 ## Qué cuenta como vulnerabilidad
 
