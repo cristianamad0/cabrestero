@@ -1,0 +1,8 @@
+{
+  "name": "cabrestero-validar",
+  "private": true,
+  "description": "Solo para el CI: fija la versión de Claude Code que valida el plugin. El lockfile guarda el hash de cada paquete.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.341"
+  }
+}
