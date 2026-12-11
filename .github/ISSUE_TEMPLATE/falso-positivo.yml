@@ -1,0 +1,37 @@
+name: Falso positivo
+description: El Guardián preguntó por algo que no tiene secretos.
+labels: [falso positivo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias: los falsos positivos son la principal razón por la que la gente apaga estas herramientas, así que cada reporte ayuda.
+        **No pegues datos reales.** Cambia los valores por otros inventados.
+  - type: dropdown
+    id: herramienta
+    attributes:
+      label: Herramienta
+      options: [Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Bash, PowerShell, Mensaje en el chat]
+    validations:
+      required: true
+  - type: textarea
+    id: entrada
+    attributes:
+      label: Ruta, comando o texto
+      description: Lo que revisó el Guardián, con datos inventados.
+    validations:
+      required: true
+  - type: textarea
+    id: aviso
+    attributes:
+      label: Aviso que mostró
+      description: Copia el mensaje que empieza con "Cabrestero · Guardián".
+    validations:
+      required: true
+  - type: input
+    id: version-cabrestero
+    attributes:
+      label: Versión de Cabrestero
+      placeholder: "0.4.1"
+    validations:
+      required: true

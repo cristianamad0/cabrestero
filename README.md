@@ -177,6 +177,10 @@ El fuzzing (`test/fuzz.test.mjs`) lanza miles de entradas aleatorias y armadas p
 
 El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, pasa ESLint con reglas estrictas, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
 
+## Contribuir
+
+Los errores, los falsos positivos y las ideas se reportan en los [issues](https://github.com/cristianamad0/cabrestero/issues/new/choose), con su plantilla; los problemas de seguridad, en privado, como dice [SECURITY.md](SECURITY.md). Para proponer un cambio, lee [CONTRIBUTING.md](CONTRIBUTING.md): explica el proceso y qué necesita un cambio para entrar, empezando por sus pruebas. Puedes escribir en español o en inglés.
+
 ## Licencia
 
 [MIT](LICENSE).

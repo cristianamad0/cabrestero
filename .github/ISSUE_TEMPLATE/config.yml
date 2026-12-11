@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar un problema de seguridad (en privado)
+    url: https://github.com/cristianamad0/cabrestero/security/advisories/new
+    about: Si encontraste una forma de saltarte el Guardián o una vulnerabilidad, repórtala aquí y no en un issue público.

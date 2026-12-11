@@ -19,6 +19,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- CONTRIBUTING.md: cómo reportar errores y proponer cambios, la política de pruebas (todo cambio de comportamiento trae sus pruebas) y las reglas del plugin. Plantillas para reportar errores, falsos positivos e ideas, un enlace directo al reporte privado de seguridad y una plantilla de PR con la sección de permisos.
 - ESLint con las reglas recomendadas y otras más estrictas (`.github/validar/eslint.config.mjs`), versión fijada por hash, en el CI. Corrige una asignación que no se usaba en `guardian-reglas.mjs`.
 - Fuzzing (`test/fuzz.test.mjs`): análisis dinámico sin dependencias, con semilla para repetir cada fallo. Revisa que el Guardián nunca falle, nunca repita una clave en un aviso, siempre detecte una clave rodeada de texto cualquiera y no se trabe con textos enormes. Corre en cada CI; para una corrida larga, `CABRESTERO_FUZZ_ITERACIONES=200000 npm test`.
 - `package.json` con los comandos de desarrollo: `npm test`, `npm run lint` y `npm run verificar`. El plugin sigue sin dependencias.

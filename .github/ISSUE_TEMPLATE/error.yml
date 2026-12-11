@@ -1,0 +1,37 @@
+name: Error
+description: Algo no funciona como dice el README.
+labels: [error]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No pegues claves, tokens ni el contenido de un `.env` real.** Si es un problema de seguridad, repórtalo en privado: https://github.com/cristianamad0/cabrestero/security/advisories/new
+        *You can write in English too.*
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué hiciste, qué esperabas y qué pasó en cambio.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo reproducirlo
+      description: El pedido que le hiciste a Claude, la herramienta (Read, Write, Bash...) y la ruta o el comando, con datos falsos.
+    validations:
+      required: true
+  - type: input
+    id: version-cabrestero
+    attributes:
+      label: Versión de Cabrestero
+      placeholder: "0.4.1"
+    validations:
+      required: true
+  - type: input
+    id: version-claude-code
+    attributes:
+      label: Versión de Claude Code y dónde lo usas
+      placeholder: "2.1.341, app de escritorio en Windows 11"
+    validations:
+      required: true
