@@ -10,7 +10,7 @@
 // texto de la ruta, del comando o de lo que Claude va a escribir, tal como
 // Claude Code se lo pasa.
 
-import { buscarClave } from './claves.mjs';
+import { buscarClave, ocultarClaves } from './claves.mjs';
 
 // Plantillas que se suben al repositorio y no tienen secretos.
 const PLANTILLAS = new Set(['example', 'sample', 'template', 'dist', 'defaults']);
@@ -265,6 +265,16 @@ function textoDeEscritura(herramienta, datos) {
   };
 }
 
+/**
+ * Un nombre de archivo o un fragmento de comando listo para un aviso: sin
+ * claves (si trae una, se ve solo su comienzo) y de 40 caracteres como
+ * máximo, para que el aviso siga cabiendo en la ventana de permisos.
+ */
+function paraMostrar(texto, maximo = 40) {
+  const t = ocultarClaves(String(texto ?? ''));
+  return t.length > maximo ? `${t.slice(0, maximo - 1)}…` : t;
+}
+
 /** Último tramo de una ruta, con barras de Windows o de Unix. */
 function nombreDeArchivo(ruta) {
   const partes = String(ruta ?? '').split(/[\\/]/).filter(Boolean);
@@ -278,12 +288,12 @@ function avisoDeClave(herramienta, datos, opciones) {
   if (!clave) return null;
 
   const t = textos(opciones);
-  const archivo = nombreDeArchivo(ruta);
+  const nombre = nombreDeArchivo(ruta);
   // Las plantillas (.env.example...) no pasan por la regla de rutas sensibles.
-  const plantilla = /^\.env\.[\w-]+$/i.test(archivo);
+  const plantilla = /^\.env\.[\w-]+$/i.test(nombre);
   return {
     decision: 'ask',
-    motivo: t.clave(archivo, t.nombre(clave.nombre), t.detalles(clave, herramienta), plantilla),
+    motivo: t.clave(paraMostrar(nombre), t.nombre(clave.nombre), t.detalles(clave, herramienta), plantilla),
   };
 }
 
@@ -320,7 +330,7 @@ export function evaluar(entrada, opciones = {}) {
   if (!hallazgo) return null;
 
   const t = textos(opciones);
-  const c = hallazgo.coincidencia;
+  const c = paraMostrar(hallazgo.coincidencia);
   const n = t.nombre(hallazgo.nombre);
 
   if (LECTURAS.has(herramienta) && opciones.estricto) {

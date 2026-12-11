@@ -4,7 +4,7 @@
   "description": "Comandos de desarrollo de Cabrestero. El plugin no tiene dependencias: este archivo solo dice cómo correr las pruebas y las revisiones.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/guardian.test.mjs",
+    "test": "node --test test/guardian.test.mjs test/fuzz.test.mjs",
     "lint": "node .github/validar/node_modules/eslint/bin/eslint.js --config .github/validar/eslint.config.mjs .",
     "verificar": "node .github/scripts/verificar-sin-red.mjs"
   }

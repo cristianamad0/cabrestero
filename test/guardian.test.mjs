@@ -558,3 +558,33 @@ test('Script: con mensajes_en_ingles=true responde en inglés', () => {
   assert.equal(r.status, 0);
   assert.match(salida(r).permissionDecisionReason, /^Cabrestero · Guardian: \.env looks like/);
 });
+
+// Casos que encontró el fuzzing (test/fuzz.test.mjs).
+test('Fuzz encontró: un nombre de archivo con una clave no la repite en el aviso', () => {
+  const pegada = ['x', CLAVES.wompiPrivada].join('');
+  for (const nombre of [CLAVES.github, pegada, `${CLAVES.npm}xxxxxx`, `${CLAVES.github}EXAMPLE`]) {
+    const r = evaluar(llamada('Write', { file_path: `/home/ana/proyecto/${nombre}.js`, content: CLAVES.stripe }));
+    assert.equal(r.decision, 'ask');
+    for (const clave of [CLAVES.github, CLAVES.wompiPrivada, CLAVES.npm, CLAVES.stripe]) {
+      assert.ok(!r.motivo.includes(clave), r.motivo);
+    }
+  }
+  const pem = evaluar(llamada('Read', { file_path: `/home/ana/${CLAVES.github}.pem` }));
+  assert.ok(!pem.motivo.includes(CLAVES.github), pem.motivo);
+});
+
+test('Fuzz encontró: un nombre de archivo muy largo se recorta y el aviso sigue cabiendo', () => {
+  const r = evaluar(llamada('Write', { file_path: `/p/${'a'.repeat(500)}.js`, content: CLAVES.github }));
+  assert.ok(r.motivo.length <= 240, `${r.motivo.length}: ${r.motivo}`);
+  assert.match(r.motivo, /a…/);
+});
+
+test('Fuzz encontró: una clave real que por azar trae "Fake" o "dUmMy" sí se detecta', () => {
+  const conFake = ['gh', 'p_', 'aB3dE5Fake7hJ9kL2mN4pQ6rS8tU1vWaB3dE5'].join('');
+  const conDummy = ['sk', '_live_', 'aB3dUmMy7hJ9kL2mN4pQ6rS8'].join('');
+  assert.ok(buscarClave(conFake));
+  assert.ok(buscarClave(conDummy));
+  // Los valores de ejemplo de la documentación siguen sin marcarse.
+  assert.equal(buscarClave(NO_SON_CLAVES.awsDocumentacion), null);
+  assert.equal(buscarClave(['gh', 'p_', 'example', 'a'.repeat(29)].join('')), null);
+});
