@@ -31,9 +31,13 @@ const FORMATOS = [
     // Solo si después del encabezado viene el contenido de la llave, también
     // escrito con "\n" dentro de un JSON. El encabezado solo (por ejemplo en
     // código que lee archivos PEM) no es un secreto.
+    // Cada cabecera (Proc-Type: ..., DEK-Info: ...) termina en un salto de
+    // línea obligatorio: así el valor y el separador no se pueden repartir los
+    // mismos espacios y la expresión no retrocede de forma exponencial
+    // (CodeQL js/redos).
     nombre: 'una llave privada',
     regex:
-      /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----(?:\s|\\[rn])*(?:[A-Za-z-]+: [^\r\n\\]*(?:\s|\\[rn])+)*[A-Za-z0-9+/]{40,}/g,
+      /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----(?:\s|\\[rn])*(?:[A-Za-z-]+: [^\r\n\\]*(?:[\r\n]|\\[rn])(?:\s|\\[rn])*)*[A-Za-z0-9+/]{40,}/g,
     mostrar: (m) => m.slice(0, m.indexOf('-----', 5) + 5),
     encabezado: true,
   },

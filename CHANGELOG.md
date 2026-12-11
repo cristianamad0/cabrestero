@@ -6,6 +6,10 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
+### Corregido (encontrado con CodeQL)
+
+- La expresión que reconoce llaves privadas podía tardar un tiempo exponencial con un texto armado a propósito: con unas 34 cabeceras falsas pasaba el límite de 10 segundos del hook, y Claude Code dejaba pasar la acción sin revisarla. Ahora cada cabecera termina en un salto de línea obligatorio y la búsqueda tarda lo mismo con cualquier texto. Las llaves con cabeceras (`Proc-Type`, `DEK-Info`) se siguen detectando.
+
 ### Agregado
 
 - Insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016), nivel Passing, en los dos README.

@@ -592,3 +592,30 @@ test('Fuzz encontró: una clave real que por azar trae "Fake" o "dUmMy" sí se d
   assert.equal(buscarClave(NO_SON_CLAVES.awsDocumentacion), null);
   assert.equal(buscarClave(['gh', 'p_', 'example', 'a'.repeat(29)].join('')), null);
 });
+
+test('CodeQL encontró: cabeceras armadas no traban la búsqueda de llaves privadas (ReDoS)', () => {
+  // Con la expresión anterior, 28 repeticiones tardaban 0,7 s y cada 2 más
+  // multiplicaban el tiempo por 6: unas 34 pasaban el límite de 10 s del hook.
+  const armados = [
+    '-----BEGIN PRIVATE KEY------: ' + ' -: '.repeat(60),
+    '-----BEGIN PRIVATE KEY-----\na: ' + ' a: '.repeat(60),
+  ];
+  for (const texto of armados) {
+    for (const entrada of [
+      llamada('Write', { file_path: '/home/ana/proyecto/a.js', content: texto }),
+      { hook_event_name: 'UserPromptSubmit', prompt: texto },
+    ]) {
+      const inicio = performance.now();
+      if (entrada.hook_event_name) evaluarMensaje(entrada);
+      else evaluar(entrada);
+      const ms = performance.now() - inicio;
+      assert.ok(ms < 100, `tardó ${ms.toFixed(0)} ms`);
+    }
+  }
+  // Las llaves con cabeceras se siguen detectando, con saltos reales, CRLF o "\n" de JSON.
+  const cuerpo = relleno(64);
+  for (const salto of ['\n', '\r\n', '\\n']) {
+    const llave = ['-----BEGIN RSA ', 'PRIVATE KEY-----', salto, 'Proc-Type: 4,ENCRYPTED', salto, 'DEK-Info: AES-128-CBC,AB12', salto, salto, cuerpo].join('');
+    assert.equal(buscarClave(llave)?.muestra, '-----BEGIN RSA PRIVATE KEY-----', JSON.stringify(salto));
+  }
+});
