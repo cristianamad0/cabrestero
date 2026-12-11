@@ -4,7 +4,7 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
-## [Sin publicar]
+## [0.4.2] - 2026-12-11
 
 ### Corregido (encontrado con CodeQL)
 
@@ -21,6 +21,10 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Cambiado
 
 - El CI prueba en macOS solo con Node 22, porque GitHub tiene poca capacidad de máquinas macOS y los trabajos se cancelaban en la cola. Linux y Windows siguen con Node 20, 22 y 26.
+
+### Permisos
+
+- Sin cambios: el Guardián corre en los mismos momentos y lee, escribe y ejecuta lo mismo que en la 0.4.1. La corrección solo cambia una expresión regular. Los archivos nuevos (documentos, REUSE y el workflow de firma) no se ejecutan al usar el plugin.
 
 ## [0.4.1] - 2026-12-11
 

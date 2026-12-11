@@ -2,7 +2,7 @@
 
 Este archivo dice, pieza por pieza, qué hace Cabrestero en tu equipo. Si una versión cambia algo de lo que aparece aquí, el [CHANGELOG](CHANGELOG.md) lo anota en la sección **Permisos** de esa versión.
 
-## Versión 0.4.1
+## Versión 0.4.2
 
 | Pieza | Cuándo corre | Qué lee | Qué escribe | Qué ejecuta | Red |
 | --- | --- | --- | --- | --- | --- |
