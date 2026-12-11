@@ -22,8 +22,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [20, 22, 26]
+        # macOS solo con Node 22: GitHub tiene poca capacidad de máquinas macOS
+        # y los trabajos se cancelaban en la cola. Linux y Windows cubren las
+        # tres versiones de Node.
+        include:
+          - os: macos-latest
+            node: 22
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
