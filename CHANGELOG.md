@@ -13,6 +13,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Agregado
 
 - Insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016), nivel Passing, en los dos README.
+- Seguridad y arquitectura: [ARQUITECTURA.md](ARQUITECTURA.md) describe cada pieza y cómo fluye una revisión; [ASEGURAMIENTO.md](ASEGURAMIENTO.md) es el caso de aseguramiento (amenazas, límites de confianza, principios de diseño seguro y contramedidas); SECURITY.md explica qué pasa con un reporte y da crédito a quien lo hace; los README explican cómo desinstalar.
 - Gobierno del proyecto: [GOVERNANCE.md](GOVERNANCE.md) (cómo se decide, roles y continuidad), [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 3.0), [hoja de ruta para 2027](ROADMAP.md) con lo que Cabrestero no va a hacer, y el certificado de origen (DCO) en CONTRIBUTING.md y en la plantilla de PR.
 - Cumple [REUSE](https://reuse.software/) 3.3: cada archivo de código empieza con su copyright y su licencia en un encabezado SPDX, los JSON y Markdown los declaran en `REUSE.toml`, y el texto de la licencia está en `LICENSES/MIT.txt`. El CI lo revisa en cada PR y el README muestra la insignia de REUSE.
 

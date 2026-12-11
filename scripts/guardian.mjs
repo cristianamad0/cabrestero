@@ -22,10 +22,10 @@
 // - Si algo falla, escribe el error en stderr y sale con código 1: Claude Code
 //   muestra el aviso "hook failed" y deja pasar la llamada.
 //
-// Lee cuatro variables de entorno: CABRESTERO_GUARDIAN (apagado para
+// Lee cinco variables de entorno: CABRESTERO_GUARDIAN (apagado para
 // desactivarlo), CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO,
-// CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES y CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES
-// (las opciones del plugin).
+// CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES, CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES
+// y CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES (las opciones del plugin).
 //
 // No importa ningún módulo de Node, no abre archivos, no usa la red y no
 // lanza procesos. Solo lee stdin y escribe stdout o stderr.
