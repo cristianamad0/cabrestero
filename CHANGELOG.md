@@ -6,6 +6,11 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
+### Corregido (encontrado con fuzzing)
+
+- Si el nombre de un archivo o un fragmento de comando traía una clave, el aviso la repetía completa. Ahora esos nombres pasan por el mismo enmascarado (`ghp_…`), aunque la clave venga pegada a otras letras, y se recortan a 40 caracteres para que el aviso siga cabiendo.
+- Una clave real que por azar contenía "Fake", "dUmMy" o algo parecido se tomaba como valor de ejemplo y no se detectaba. Ahora solo cuentan como relleno esas palabras en minúsculas o en mayúsculas exactas, como `EXAMPLE` en la clave de ejemplo de AWS.
+
 ### Cambiado
 
 - Se retira el ícono (`assets/icono.png` y `assets/icono.svg`) y el campo `icon` del manifiesto. El plugin queda sin ícono hasta tener uno propio, antes de enviarlo al directorio de Claude.
@@ -15,6 +20,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Agregado
 
 - ESLint con las reglas recomendadas y otras más estrictas (`.github/validar/eslint.config.mjs`), versión fijada por hash, en el CI. Corrige una asignación que no se usaba en `guardian-reglas.mjs`.
+- Fuzzing (`test/fuzz.test.mjs`): análisis dinámico sin dependencias, con semilla para repetir cada fallo. Revisa que el Guardián nunca falle, nunca repita una clave en un aviso, siempre detecte una clave rodeada de texto cualquiera y no se trabe con textos enormes. Corre en cada CI; para una corrida larga, `CABRESTERO_FUZZ_ITERACIONES=200000 npm test`.
 - `package.json` con los comandos de desarrollo: `npm test`, `npm run lint` y `npm run verificar`. El plugin sigue sin dependencias.
 - CodeQL (`.github/workflows/codeql.yml`) revisa con las consultas `security-extended` el código del plugin y los workflows de GitHub Actions en cada PR, en cada cambio a `main` y una vez por semana.
 - Dependabot (`.github/dependabot.yml`) propone las actualizaciones de las acciones de GitHub y de Claude Code del CI, y espera 7 días después de cada versión nueva antes de proponerla.

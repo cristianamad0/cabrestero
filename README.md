@@ -165,13 +165,15 @@ Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md). L
 ## Desarrollo
 
 ```bash
-npm test                            # pruebas (node --test, sin dependencias)
+npm test                            # pruebas y fuzzing (node --test, sin dependencias)
 npm run verificar                   # revisa que el código no use la red
 claude plugin validate . --strict   # validación oficial
 claude --plugin-dir .               # probarlo sin instalar
 ```
 
 Para revisar el estilo con ESLint, primero instala las herramientas de desarrollo con `npm ci --prefix .github/validar` y luego corre `npm run lint`.
+
+El fuzzing (`test/fuzz.test.mjs`) lanza miles de entradas aleatorias y armadas para romper el Guardián, con una semilla para repetir cualquier fallo; `CABRESTERO_FUZZ_ITERACIONES=200000 npm test` hace una corrida larga. Las pruebas cubren el 100 % de las líneas del plugin.
 
 El CI corre las pruebas en Windows, macOS y Linux con Node 20, 22 y 26, pasa ESLint con reglas estrictas, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
 

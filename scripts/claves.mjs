@@ -72,8 +72,41 @@ const FORMATOS = [
 /** Nombres de todos los formatos, para revisar que tengan traducción. */
 export const NOMBRES_DE_FORMATOS = [...new Set(FORMATOS.map((f) => f.nombre))];
 
-// Valores de documentación o de relleno, no claves reales.
-const RELLENO = /example|sample|dummy|fake|placeholder|x{6,}|0{8,}|\*{4,}/i;
+// Valores de documentación o de relleno, no claves reales. Las palabras van
+// solo en minúsculas o en mayúsculas (EXAMPLE, como la clave de ejemplo de
+// AWS): sin distinguir mayúsculas, una clave real al azar podría contener
+// "Fake" o "dUmMy" y se pasaría por alto. Lo encontró el fuzzing.
+const RELLENO = /example|EXAMPLE|sample|SAMPLE|dummy|DUMMY|fake|FAKE|placeholder|PLACEHOLDER|[xX]{6,}|0{8,}|\*{4,}/;
+
+/** Si un texto con forma de clave es un valor de ejemplo o de relleno. */
+export function esRelleno(clave) {
+  return RELLENO.test(clave);
+}
+
+// Para ocultar claves en lo que se muestra (nombres de archivo, fragmentos
+// de comando) se usan los mismos formatos sin exigir un límite de palabra:
+// así también se oculta una clave pegada a otras letras ("xprv_prod_…").
+// Ocultar de más en un nombre no hace daño; mostrar una clave, sí.
+const FORMATOS_OCULTAR = FORMATOS.map((f) => ({
+  ...f,
+  regex: new RegExp(f.regex.source.replace(/^\\b/, '').replace(/\\b$/, ''), 'g'),
+}));
+
+/**
+ * Devuelve el texto con cada clave reconocida cambiada por su muestra
+ * ("ghp_…"), para poder mostrar nombres de archivo o fragmentos de
+ * comando sin repetir una clave que venga dentro de ellos.
+ */
+export function ocultarClaves(texto) {
+  if (typeof texto !== 'string' || texto.length === 0) return texto;
+  let t = texto.length > MAXIMO ? texto.slice(0, MAXIMO) : texto;
+  for (const formato of FORMATOS_OCULTAR) {
+    // Aquí no se perdonan los valores de relleno: una clave real pegada a
+    // "EXAMPLE" o a "xxxxxx" en un nombre también se oculta.
+    t = t.replace(formato.regex, (clave) => (formato.encabezado ? formato.mostrar(clave) : `${formato.mostrar(clave)}…`));
+  }
+  return t;
+}
 
 /** Número de línea (desde 1) de una posición dentro del texto. */
 function linea(texto, posicion) {
