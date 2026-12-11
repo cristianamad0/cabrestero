@@ -181,7 +181,7 @@ To check the style with ESLint, first install the development tools with `npm ci
 
 The fuzzer (`test/fuzz.test.mjs`) throws thousands of random and crafted inputs at the Guardian, with a seed so any failure can be reproduced; `CABRESTERO_FUZZ_ITERACIONES=200000 npm test` runs a long session. The tests cover 100% of the plugin's lines.
 
-CI runs the tests on Windows, macOS and Linux with Node 20, 22 and 26, runs ESLint with strict rules, and validates the plugin with a hash-pinned Claude Code version in `.github/validar/package-lock.json`. Dependabot proposes updates, and CodeQL checks the code and the workflows on every pull request.
+CI runs the tests on Linux and Windows with Node 20, 22 and 26 and on macOS with Node 22, runs ESLint with strict rules, and validates the plugin with a hash-pinned Claude Code version in `.github/validar/package-lock.json`. Dependabot proposes updates, and CodeQL checks the code and the workflows on every pull request.
 
 ## Contributing
 

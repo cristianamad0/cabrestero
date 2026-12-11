@@ -16,6 +16,10 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 - Gobierno del proyecto: [GOVERNANCE.md](GOVERNANCE.md) (cómo se decide, roles y continuidad), [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 3.0), [hoja de ruta para 2027](ROADMAP.md) con lo que Cabrestero no va a hacer, y el certificado de origen (DCO) en CONTRIBUTING.md y en la plantilla de PR.
 - Cumple [REUSE](https://reuse.software/) 3.3: cada archivo de código empieza con su copyright y su licencia en un encabezado SPDX, los JSON y Markdown los declaran en `REUSE.toml`, y el texto de la licencia está en `LICENSES/MIT.txt`. El CI lo revisa en cada PR y el README muestra la insignia de REUSE.
 
+### Cambiado
+
+- El CI prueba en macOS solo con Node 22, porque GitHub tiene poca capacidad de máquinas macOS y los trabajos se cancelaban en la cola. Linux y Windows siguen con Node 20, 22 y 26.
+
 ## [0.4.1] - 2026-12-11
 
 ### Corregido (encontrado con fuzzing)
