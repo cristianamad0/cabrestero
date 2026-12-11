@@ -8,6 +8,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Agregado
 
+- El código de conducta dice con honestidad qué pasa con un reporte sobre el mantenedor: hoy nadie del proyecto puede juzgarlo, y explica las salidas que hay mientras llega un segundo mantenedor.
 - CONTRIBUTING.md explica cómo se eligen, se obtienen y se vigilan las dependencias de desarrollo, y GOVERNANCE.md dice quién tiene acceso a cada recurso sensible del proyecto.
 
 ## [0.4.2] - 2026-12-11
