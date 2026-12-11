@@ -1,8 +1,11 @@
 {
   "name": "cabrestero-validar",
   "private": true,
-  "description": "Solo para el CI: fija la versión de Claude Code que valida el plugin. El lockfile guarda el hash de cada paquete.",
+  "description": "Solo para el desarrollo y el CI: fija las versiones de Claude Code (para validar el plugin) y de ESLint. El lockfile guarda el hash de cada paquete. Nada de esto se instala con el plugin.",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.341"
+    "@anthropic-ai/claude-code": "2.1.341",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
   }
 }
