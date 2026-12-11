@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Reglas de ESLint para Cabrestero. Se corre desde la raíz del repositorio:
 //   npm ci --prefix .github/validar
 //   npm run lint

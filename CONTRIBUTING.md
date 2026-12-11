@@ -46,6 +46,7 @@ npm test                           # pruebas y fuzzing
 npm ci --prefix .github/validar    # una vez: instala ESLint y Claude Code fijados por hash
 npm run lint                       # ESLint sin errores
 npm run verificar                  # el código del plugin no usa la red ni lanza procesos
+reuse lint                         # cada archivo tiene copyright y licencia (pip install reuse)
 .github/validar/node_modules/.bin/claude plugin validate . --strict
 ```
 
@@ -55,6 +56,7 @@ npm run verificar                  # el código del plugin no usa la red ni lanz
 - **Transparencia.** Si el cambio altera lo que el plugin lee, escribe, ejecuta o qué variables de entorno usa, actualiza [PERMISOS.md](PERMISOS.md) y la sección "Permisos" del [CHANGELOG](CHANGELOG.md).
 - **Avisos cortos y en dos idiomas.** Un aviso que ve la persona cabe en unas tres líneas (una prueba falla si pasa de 240 caracteres) y tiene versión en español y en inglés (`TEXTOS` y `NOMBRES_EN` en `scripts/guardian-reglas.mjs`).
 - **Nunca mostrar una clave completa** en un aviso. El fuzzing lo revisa.
+- **Licencia en cada archivo.** Un archivo de código nuevo empieza con el encabezado SPDX, igual que los demás (las etiquetas `SPDX-FileCopyrightText` y `SPDX-License-Identifier`, con la licencia MIT). `reuse annotate` lo agrega y el CI lo revisa con REUSE.
 - **CHANGELOG.** Anota el cambio en la sección "Sin publicar".
 
 ### Estilo
@@ -67,4 +69,4 @@ Cabrestero usa [versionado semántico](https://semver.org/lang/es/). La versión
 
 ## In English
 
-Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. To contribute: fork, branch from `main`, one pull request per change, CI green. Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.
+Report bugs, false positives and ideas through the issue templates; report security problems privately as described in SECURITY.md. To contribute: fork, branch from `main`, one pull request per change, CI green. Every behavior change must include tests in the same pull request (a new rule or key format needs a test that detects it and one that must not trigger), build fake keys at runtime, keep `scripts/` free of dependencies and network access (`npm run verificar`), keep ESLint clean (`npm run lint`), start new code files with the SPDX header (`reuse lint`), update PERMISOS.md when the plugin's permissions change, and add an English version of any new message. Contributions are licensed under MIT.

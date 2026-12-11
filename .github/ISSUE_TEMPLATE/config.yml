@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 blank_issues_enabled: false
 contact_links:
   - name: Reportar un problema de seguridad (en privado)

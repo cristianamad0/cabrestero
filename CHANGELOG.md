@@ -9,6 +9,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 ### Agregado
 
 - Insignia [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18016), nivel Passing, en los dos README.
+- Cumple [REUSE](https://reuse.software/) 3.3: cada archivo de código empieza con su copyright y su licencia en un encabezado SPDX, los JSON y Markdown los declaran en `REUSE.toml`, y el texto de la licencia está en `LICENSES/MIT.txt`. El CI lo revisa en cada PR y el README muestra la insignia de REUSE.
 
 ## [0.4.1] - 2026-12-11
 

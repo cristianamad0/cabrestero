@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Cabrestero · Guardián — claves en lo que Claude escribe
 //
 // Busca, en el texto que Claude va a escribir en un archivo, claves reales

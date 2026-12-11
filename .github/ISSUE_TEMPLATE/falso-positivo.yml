@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 name: Falso positivo
 description: El Guardián preguntó por algo que no tiene secretos.
 labels: [falso positivo]

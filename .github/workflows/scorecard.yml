@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 # Revisa las prácticas de seguridad del repositorio con OpenSSF Scorecard y
 # publica el resultado (insignia del README y pestaña Security de GitHub).
 # https://github.com/ossf/scorecard-action

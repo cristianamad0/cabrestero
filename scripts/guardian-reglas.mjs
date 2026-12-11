@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Cabrestero · Guardián — reglas
 //
 // Decide si una llamada de herramienta toca un archivo que suele tener

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Cristian Amado
+//
+// SPDX-License-Identifier: MIT
+
 // Cabrestero · Guardián — hook PreToolUse
 //
 // Claude Code ejecuta este script antes de cada Read, Write, Edit, MultiEdit,

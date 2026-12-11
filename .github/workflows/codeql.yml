@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
 # Análisis estático con CodeQL: busca fallas de seguridad en el código del
 # plugin (JavaScript) y en los propios workflows de GitHub Actions.
 # Los resultados aparecen en la pestaña Security del repositorio.
