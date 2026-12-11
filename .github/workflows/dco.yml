@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Cristian Amado
+#
+# SPDX-License-Identifier: MIT
+
+# Revisa que cada commit de un PR lleve la línea Signed-off-by con el correo
+# de su autor (Developer Certificate of Origin 1.1, ver CONTRIBUTING.md).
+# Los commits de Dependabot quedan por fuera: un bot no puede certificar.
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: Certificado de origen (DCO)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Revisar Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTOR_PR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$AUTOR_PR" = "dependabot[bot]" ]; then
+            echo "PR de Dependabot: no aplica el DCO."
+            exit 0
+          fi
+          falta=0
+          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            correo=$(git log -1 --format='%ae' "$commit")
+            if git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$commit" | grep -qiF "<$correo>"; then
+              echo "OK $(git log -1 --format='%h %s' "$commit")"
+            else
+              echo "::error::Al commit $(git log -1 --format='%h' "$commit") le falta Signed-off-by con el correo de su autor ($correo). Corrígelo con git commit --amend -s o git rebase --signoff."
+              falta=1
+            fi
+          done
+          exit "$falta"
