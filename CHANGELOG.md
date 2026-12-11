@@ -4,6 +4,12 @@ Todos los cambios importantes de Cabrestero quedan en este archivo. El formato s
 
 Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el plugin lee, escribe o ejecuta en tu equipo.
 
+## [Sin publicar]
+
+### Agregado
+
+- CONTRIBUTING.md explica cómo se eligen, se obtienen y se vigilan las dependencias de desarrollo, y GOVERNANCE.md dice quién tiene acceso a cada recurso sensible del proyecto.
+
 ## [0.4.2] - 2026-12-11
 
 ### Corregido (encontrado con CodeQL)

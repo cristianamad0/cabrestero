@@ -27,6 +27,18 @@ Cuando hay que elegir entre dos caminos, estas prioridades deciden, en este orde
 
 Quien contribuya de forma constante con PRs revisados y unidos puede ser invitado como mantenedor. Un mantenedor nuevo recibe permiso de escritura primero y de administración después, y queda anotado en esta tabla con un PR.
 
+## Acceso a recursos sensibles
+
+| Recurso | Quién tiene acceso |
+| --- | --- |
+| Administración del repositorio en GitHub: permisos, protección de `main` y configuración de seguridad | Cristian Amado |
+| Publicar releases. La firma la hace el workflow `release.yml` con Sigstore, sin llaves guardadas | Cristian Amado |
+| Reportes privados de vulnerabilidades (avisos de seguridad de GitHub) | Cristian Amado |
+| Correo de reportes de conducta | Cristian Amado |
+| Proyecto 18016 en bestpractices.dev y registro en REUSE | Cristian Amado |
+
+El repositorio no guarda secretos, ni en el código ni en GitHub Actions, y el proyecto no tiene cuentas para publicar paquetes. Cuando alguien reciba o pierda uno de estos accesos, esta tabla se actualiza con un PR.
+
 ## Continuidad del proyecto
 
 Hoy el mantenedor es la única persona con permiso de administración, así que el factor bus del proyecto es 1. Mientras eso cambia:
@@ -37,4 +49,4 @@ Hoy el mantenedor es la única persona con permiso de administración, así que 
 
 ## In English
 
-Cabrestero has a single maintainer, Cristian Amado (@cristianamad0), who makes the final call. Decisions are made in public issues and pull requests (security reports excepted, see SECURITY.md), large changes start with an issue, and the maintainer explains every acceptance or rejection. Priorities, in order: user safety, transparency, few interruptions, simplicity. Sustained contributors can be invited as maintainers. The bus factor is currently 1: the code is MIT and complete on GitHub, nothing needed to release lives outside the repository, and the goal is to add a second person with admin access or a designated account successor.
+Cabrestero has a single maintainer, Cristian Amado (@cristianamad0), who makes the final call. Decisions are made in public issues and pull requests (security reports excepted, see SECURITY.md), large changes start with an issue, and the maintainer explains every acceptance or rejection. Priorities, in order: user safety, transparency, few interruptions, simplicity. Sustained contributors can be invited as maintainers. Today only the maintainer has access to sensitive resources (repository administration, releases, private vulnerability reports, the conduct reporting address, the bestpractices.dev and REUSE entries); there are no stored secrets or package publishing accounts. The bus factor is currently 1: the code is MIT and complete on GitHub, nothing needed to release lives outside the repository, and the goal is to add a second person with admin access or a designated account successor.
