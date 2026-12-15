@@ -5,8 +5,8 @@ Qué planea hacer Cabrestero durante 2027 y qué no va a hacer. Va en orden de p
 ## Plugin
 
 1. **Guardián: registro local opcional.** Guardar en tu equipo, si lo activas, qué acciones revisó el Guardián y qué decidiste. Nunca sale de tu equipo y nunca guarda una clave.
-2. **Auditor de plugins.** Revisar otro plugin antes de instalarlo y entregar un informe de qué hooks trae, qué ejecuta y si usa la red.
-3. **Guardián: aviso cuando el sandbox está apagado.** Depende de que Claude Code les pase ese dato a los hooks; leerlo de tu configuración rompería la regla de no abrir archivos.
+2. **Guardián: aviso cuando el sandbox está apagado.** Depende de que Claude Code les pase ese dato a los hooks; leerlo de tu configuración rompería la regla de no abrir archivos.
+3. **Auditor: más señales.** Revisar los paquetes de `node_modules` que trae un plugin y comparar dos versiones de un plugin para mostrar qué cambió en sus permisos.
 4. **Módulos opcionales:** flujo de trabajo con PRs, repos profesionales, publicación de paquetes, modo tutor y "Hecho para Colombia".
 
 ## Proyecto
@@ -25,4 +25,4 @@ Qué planea hacer Cabrestero durante 2027 y qué no va a hacer. Va en orden de p
 
 ## In English
 
-2027 plan, in priority order. Plugin: optional local log for the Guardian, a plugin Auditor, a warning when Claude Code's sandbox is off (once hooks receive that information), and optional modules. Project: a second maintainer, OpenSSF Best Practices silver and gold plus Baseline levels 2 and 3, and an original non-AI icon before listing in Claude's plugin directory. Cabrestero will not add telemetry, network calls, cloud accounts, entropy-based guessing, or try to replace Claude Code's sandbox.
+2027 plan, in priority order. Plugin: optional local log for the Guardian, a warning when Claude Code's sandbox is off (once hooks receive that information), more Auditor signals (bundled node_modules, diffs between versions), and optional modules. The plugin Auditor shipped in 0.5.0. Project: a second maintainer, OpenSSF Best Practices silver and gold plus Baseline levels 2 and 3, and an original non-AI icon before listing in Claude's plugin directory. Cabrestero will not add telemetry, network calls, cloud accounts, entropy-based guessing, or try to replace Claude Code's sandbox.

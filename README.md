@@ -8,7 +8,7 @@ Plugin de Claude Code en español, enfocado en seguridad y transparencia. Sin te
 
 En los Llanos, el cabrestero es el llanero que va al frente de la punta de ganado y la guía por el camino. Este plugin cumple ese papel dentro de Claude Code: revisa cada acción delicada antes de que ocurra, te dice qué encontró y te deja decidir.
 
-> **Estado:** versión 0.4.2. Incluye el primer módulo, el **Guardián**. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** versión 0.5.0. Incluye dos módulos: el **Guardián**, que revisa cada acción delicada antes de que ocurra, y el **Auditor**, que revisa otro plugin antes de que lo instales. Los demás módulos están en la [hoja de ruta](#hoja-de-ruta).
 
 ## Por qué Cabrestero
 
@@ -20,7 +20,8 @@ Antes de escribir código revisamos qué critican los usuarios de otros plugins 
 | Avisos que no dicen de qué plugin vienen ni cómo quitarlos | Cada mensaje empieza con "Cabrestero · Guardián", dice qué encontró y cómo apagarlo, y cabe en la ventana de permisos sin desplazarse |
 | Reglas imposibles de saltar, que terminan desactivadas | Por defecto **te pregunta** y tú decides. El bloqueo total es opcional (modo estricto) |
 | Dependencias de Python, cuentas en la nube o datos enviados a un servidor | Solo necesita Node.js. Todo corre en tu equipo, sin cuenta y sin red. El CI lo prueba en Windows, macOS y Linux |
-| Cientos de reglas que nadie puede auditar | Tres archivos de código, y lo que hace cada pieza está en [PERMISOS.md](PERMISOS.md) |
+| Cientos de reglas que nadie puede auditar | Cinco archivos de código, y lo que hace cada pieza está en [PERMISOS.md](PERMISOS.md) |
+| Plugins que se instalan sin saber qué traen | El Auditor te muestra, antes de instalar, qué hooks, servidores y comandos trae un plugin y qué hace su código, sin ejecutarlo |
 
 ## Qué protege y qué no protege
 
@@ -34,6 +35,7 @@ Cabrestero reduce el riesgo; no lo elimina. Antes de instalarlo, revisa qué hac
 | Detiene un mensaje tuyo que traiga una de esas claves, antes de que llegue a Claude | Borra ese mensaje de tu equipo: puede quedar en el historial local de Claude Code |
 | En modo estricto, bloquea que Claude lea o busque en esos archivos | Reemplaza el sandbox de Claude Code, un contenedor ni una máquina virtual |
 | Explica cada aviso en español, con el archivo y el motivo | Protege contra fallas del propio Claude Code ni de otros plugins instalados |
+| Te muestra qué trae otro plugin antes de instalarlo: hooks, permisos sin preguntar, servidores MCP, uso de la red, archivos con secretos, código ofuscado y texto invisible | Prueba que un plugin sea seguro: el Auditor lee el texto de sus archivos sin ejecutarlo, y un informe limpio no lo garantiza |
 | No envía datos a ningún lado: no tiene telemetría ni hace llamadas de red, y el CI lo verifica en cada cambio | Interviene si Node.js no está instalado o el hook falla: en ese caso Claude Code deja pasar la acción y muestra el aviso `hook failed` |
 
 ## Instalación
@@ -47,7 +49,7 @@ En Claude Code:
 
 Requisitos: Node.js 20 o superior en el `PATH`, porque el Guardián corre con `node`. El plugin pasa `claude plugin validate --strict` con Claude Code 2.1.341 y 2.1.345.
 
-Antes de instalar puedes leer todo lo que corre en tu equipo: `hooks/hooks.json` y los tres archivos de `scripts/`.
+Antes de instalar puedes leer todo lo que corre en tu equipo: `hooks/hooks.json`, la skill `skills/auditar/SKILL.md` y los cinco archivos de `scripts/`.
 
 **Actualizar** desde una versión anterior: en la app de escritorio, abre Configuración → Plugins → Cabrestero → **Actualizar**. Desde la terminal:
 
@@ -131,6 +133,35 @@ El aviso no repite tu mensaje ni la clave. Lo que no puede hacer es borrarlo de 
 - **Apagarlo por una sesión:** abre Claude Code con la variable `CABRESTERO_GUARDIAN=apagado`.
 - **Apagarlo del todo:** desactiva el plugin en `/plugin`.
 
+## El Auditor
+
+Revisa un plugin o un marketplace antes de que lo instales y te entrega un informe de qué trae y qué puede hacer. Lo pides tú, con la ruta de la carpeta:
+
+```text
+/cabrestero:auditar /ruta/a/la/carpeta
+```
+
+Cuando agregas un marketplace con `/plugin marketplace add`, Claude Code lo descarga en `~/.claude/plugins/marketplaces/<nombre>/` sin instalar ninguno de sus plugins: ese es el momento de revisarlo. También sirve con un plugin ya instalado (`~/.claude/plugins/cache/<marketplace>/<plugin>/<versión>/`) o con cualquier carpeta. Si le das un enlace de GitHub, Claude te propone descargarlo en una carpeta temporal y espera a que lo apruebes.
+
+**Qué revisa:**
+
+- **Qué trae:** skills, comandos, agentes, hooks, servidores MCP y de lenguaje, monitores, mods, ejecutables en `bin/`, opciones y los servidores a los que dice conectarse. En un marketplace, revisa cada plugin que está en la carpeta y lista los que se descargan de otro lugar.
+- **Hooks:** cuáles reciben cada mensaje que envías, cuáles pueden responder por ti las ventanas de permisos, cuáles envían datos a un servidor y qué script corre cada uno.
+- **Permisos sin preguntar:** skills y comandos con `allowed-tools`, en especial los que dejan correr cualquier comando de Bash.
+- **Servidores MCP:** los remotos (lo que Claude les envía sale de tu equipo), los que se conectan sin cifrar y los que descargan un paquete al iniciar, con o sin versión fija.
+- **Código:** uso de la red, otros programas, descargas que se ejecutan (`curl … | sh`), `eval`, código ofuscado o minificado, instalaciones mientras corre, borrados, persistencia en tu sistema, cambios a la configuración de Claude Code, lectura del historial de la conversación, de las variables de entorno o de archivos con secretos. Si un mismo archivo lee datos delicados y usa la red, lo marca como alto.
+- **Mods:** qué hace el código que corre dentro de Claude Code, por ejemplo si intercepta peticiones de red, cambia el prompt del sistema o lee la conversación.
+- **Texto que Claude lee y tú no ves:** caracteres invisibles (etiquetas Unicode, cambios de dirección, ancho cero) y frases que intentan darle órdenes a Claude.
+- **Claves escritas** en cualquier archivo, con los mismos formatos que reconoce el Guardián.
+
+Los hallazgos van en tres niveles (alto, medio e informativo). Lo que está en pruebas, ejemplos o documentación va aparte, porque no corre al usar el plugin, y una misma señal en muchos archivos va en una sola línea con ejemplos.
+
+**Por qué confiar en el informe:** lo arma un script, no la IA. Un texto escondido en el plugin revisado no puede convencerlo de que es seguro, y todo lo que el informe cita del plugin pasa por un filtro que quita caracteres ocultos y tapa claves. Cabrestero se revisa a sí mismo en cada cambio: el único hallazgo medio es que el Guardián recibe cada mensaje que envías, que es justo lo que hace.
+
+**Qué no hace:** no ejecuta el plugin revisado, no lo instala y no descarga nada. No revisa el código dentro de `node_modules` ni el de los paquetes que se descargan al iniciar, y sus reglas son patrones: pueden avisar de más o pasar por alto código escrito para esconderse. Un informe sin hallazgos no prueba que un plugin sea seguro; el informe lo dice al final.
+
+Lo probamos con el marketplace oficial de Anthropic (316 plugins, 976 archivos en un poco más de un segundo) y con Everything Claude Code (casi 5000 archivos en unos cuatro segundos).
+
 ## Refuerza la protección
 
 El Guardián es una capa más, no la única. Claude Code tiene dos protecciones propias que lo complementan:
@@ -160,7 +191,7 @@ Y una regla de oro: no le pegues secretos a Claude en el chat. El Guardián deti
 
 - [PERMISOS.md](PERMISOS.md) dice qué lee, qué escribe y qué ejecuta cada pieza, y [PRIVACIDAD.md](PRIVACIDAD.md) qué pasa con tus datos: nada sale de tu equipo.
 - El manifiesto declara que el plugin no se conecta a ningún servidor (`"network": { "hosts": [] }`), y `claude plugin validate` lo muestra.
-- El código que corre en tu equipo no importa ningún módulo de Node. El CI falla si eso cambia o si aparece algo que pueda usar la red ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- El Guardián no importa ningún módulo de Node. El Auditor solo importa de `node:fs` las cuatro funciones que leen (nunca las que escriben), y solo cuando tú lo pides. El CI falla si eso cambia, si aparece algo que pueda usar la red o lanzar procesos, si una skill se da permisos sin preguntar o si un archivo del plugin trae texto invisible ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
 - Cada versión anota en el [CHANGELOG](CHANGELOG.md) qué permisos cambiaron.
 
 ## Seguridad
@@ -174,7 +205,6 @@ Para reportar una vulnerabilidad en privado, sigue [SECURITY.md](SECURITY.md); a
 El plan para 2027, en orden de prioridad y con lo que Cabrestero no va a hacer, está en [ROADMAP.md](ROADMAP.md). En resumen:
 
 - **Guardián:** avisar cuando el sandbox de Claude Code esté apagado (hoy Claude Code no les pasa ese dato a los hooks, y leerlo de tu configuración rompería la regla de no abrir archivos) y llevar un registro local de las acciones, opcional.
-- **Auditor de plugins:** revisar otros plugins antes de instalarlos y entregar un informe de permisos.
 - **Módulos opcionales:** flujo de trabajo con PRs, repos profesionales, publicación de paquetes, modo tutor y "Hecho para Colombia".
 
 ## Desarrollo
@@ -188,7 +218,7 @@ claude --plugin-dir .               # probarlo sin instalar
 
 Para revisar el estilo con ESLint, primero instala las herramientas de desarrollo con `npm ci --prefix .github/validar` y luego corre `npm run lint`.
 
-El fuzzing (`test/fuzz.test.mjs`) lanza miles de entradas aleatorias y armadas para romper el Guardián, con una semilla para repetir cualquier fallo; `CABRESTERO_FUZZ_ITERACIONES=200000 npm test` hace una corrida larga. Las pruebas cubren el 100 % de las líneas del plugin.
+El fuzzing (`test/fuzz.test.mjs`) lanza miles de entradas aleatorias y armadas para romper el Guardián, con una semilla para repetir cualquier fallo; `CABRESTERO_FUZZ_ITERACIONES=200000 npm test` hace una corrida larga. Las pruebas del Auditor arman en una carpeta temporal un plugin con todas las señales que debe reconocer, prueban textos armados para volverlo lento y lo revisan con configuraciones al azar. Las pruebas cubren el 100 % de las líneas del plugin, salvo los errores del sistema de archivos que el Auditor reporta y que las pruebas no pueden provocar, marcados en el código.
 
 El CI corre las pruebas en Linux y Windows con Node 20, 22 y 26 y en macOS con Node 22, pasa ESLint con reglas estrictas, y valida el plugin con una versión de Claude Code fijada por hash en `.github/validar/package-lock.json`. Dependabot propone las actualizaciones, y CodeQL revisa el código y los workflows en cada PR.
 
@@ -204,4 +234,4 @@ El proyecto sigue un [código de conducta](CODE_OF_CONDUCT.md), y [GOVERNANCE.md
 
 ## In English
 
-Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It also asks before Claude writes a real key with a known format (GitHub, AWS, Stripe live, OpenAI, Anthropic, Slack, Wompi, Mercado Pago, private keys...) into a file, and stops a message of yours that contains one before it reaches Claude, showing only the key's prefix and length; test keys, public keys and placeholders are ignored. Messages are in Spanish by default: turn on the **Mensajes en inglés (English messages)** option in `/config` to get them in English. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`. Full documentation in English: [README.en.md](README.en.md).
+Cabrestero is a Spanish-first Claude Code plugin focused on security and transparency. Its second module, the Auditor (`/cabrestero:auditar`), reviews another plugin or marketplace before you install it, without running it, and reports its hooks, MCP servers, permissions granted without asking, network use, secret files, obfuscated code and invisible text. Its first module, the Guardian, is a `PreToolUse` hook that asks you before Claude reads, searches, or writes secret files (`.env`, private keys, certificates, credential folders), or runs a command that names them or dumps environment variables. An optional strict mode blocks reads instead of asking. It also asks before Claude writes a real key with a known format (GitHub, AWS, Stripe live, OpenAI, Anthropic, Slack, Wompi, Mercado Pago, private keys...) into a file, and stops a message of yours that contains one before it reaches Claude, showing only the key's prefix and length; test keys, public keys and placeholders are ignored. Messages are in Spanish by default: turn on the **Mensajes en inglés (English messages)** option in `/config` to get them in English. It has no telemetry and makes no network calls; CI enforces that the hook code imports no modules and that the Auditor can only read files, and tests run on Windows, macOS, and Linux. It is one layer of defense, not a sandbox. Install with `/plugin marketplace add cristianamad0/cabrestero` and `/plugin install cabrestero@cabrestero`. Full documentation in English: [README.en.md](README.en.md).

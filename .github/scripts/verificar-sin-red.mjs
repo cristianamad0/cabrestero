@@ -3,21 +3,37 @@
 // SPDX-License-Identifier: MIT
 
 // Verifica en CI que el código que corre dentro de Claude Code no pueda usar
-// la red ni lanzar otros procesos.
+// la red, lanzar otros procesos ni escribir en disco.
 //
 // Reglas para todo archivo .mjs/.js dentro de scripts/:
 //   1. Solo puede importar archivos del propio plugin (rutas que empiezan con "./").
-//      Sin módulos de Node (http, net, fs, child_process...) y sin paquetes.
-//   2. No puede usar import() dinámico, require(), eval() ni new Function().
-//   3. No puede mencionar fetch, WebSocket, XMLHttpRequest ni direcciones http(s).
+//      La única excepción es scripts/auditor.mjs, que lee el plugin que le
+//      pides revisar: puede importar de node:fs solo readFileSync, readdirSync,
+//      lstatSync y readlinkSync (nada que escriba), y node:path.
+//   2. No puede usar import() dinámico, require(), eval(), new Function() ni
+//      process.binding o process.dlopen.
+//   3. No puede usar fetch, WebSocket, XMLHttpRequest ni EventSource, ni
+//      mencionar direcciones http(s). En scripts/auditor-reglas.mjs esos
+//      nombres son patrones que el Auditor busca en otros plugins, dentro de
+//      expresiones regulares y textos: ahí se revisa el código sin ellos.
+//   4. Los archivos de reglas (todos menos guardian.mjs y auditor.mjs) son
+//      funciones puras: no pueden tocar process, globalThis, Deno ni Bun.
 //
 // Reglas para hooks/hooks.json:
-//   4. Todos los hooks son de tipo "command" (nada de hooks "http").
-//   5. Todos corren "node" con un script de scripts/ del propio plugin.
+//   5. Todos los hooks son de tipo "command" (nada de hooks "http").
+//   6. Todos corren "node" con un script de scripts/ del propio plugin.
+//
+// Reglas para skills/:
+//   7. Ninguna skill corre comandos al cargarse (!`...` o bloques ```!), ni
+//      se da permisos sin preguntar (allowed-tools), ni registra hooks.
+//
+// Para todos los archivos del plugin (scripts/, skills/, hooks/, .claude-plugin/):
+//   8. Sin texto invisible: cambios de dirección, caracteres de ancho cero ni
+//      etiquetas Unicode, que pueden esconder código o instrucciones.
 //
 // Uso: node .github/scripts/verificar-sin-red.mjs
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,9 +41,68 @@ const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const errores = [];
 
 function archivos(dir) {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? archivos(join(dir, e.name)) : [join(dir, e.name)],
   );
+}
+
+/**
+ * Deja solo el código: quita comentarios, textos entre comillas (también
+ * plantillas) y expresiones regulares literales. Las palabras prohibidas se
+ * buscan en lo que queda, así un patrón como /fetch\(/ no cuenta como uso.
+ */
+export function soloCodigo(fuente) {
+  let salida = '';
+  let previo = '';
+  let i = 0;
+  const antesDeRegex = '(,=:[!&|?{};+-*%<>~^';
+  while (i < fuente.length) {
+    const c = fuente[i];
+    const d = fuente[i + 1];
+    if (c === '/' && d === '/') {
+      while (i < fuente.length && fuente[i] !== '\n') i++;
+      continue;
+    }
+    if (c === '/' && d === '*') {
+      const fin = fuente.indexOf('*/', i + 2);
+      i = fin === -1 ? fuente.length : fin + 2;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1;
+      while (j < fuente.length && fuente[j] !== c) j += fuente[j] === '\\' ? 2 : 1;
+      salida += ' "" ';
+      previo = '"';
+      i = j + 1;
+      continue;
+    }
+    if (c === '/' && (previo === '' || antesDeRegex.includes(previo) || /(?:^|[^\w$])(?:return|typeof|case|in|of)$/.test(salida.trimEnd()))) {
+      let j = i + 1;
+      let clase = false;
+      while (j < fuente.length && fuente[j] !== '\n') {
+        const e = fuente[j];
+        if (e === '\\') {
+          j += 2;
+          continue;
+        }
+        if (e === '[') clase = true;
+        else if (e === ']') clase = false;
+        else if (e === '/' && !clase) break;
+        j++;
+      }
+      j++;
+      while (j < fuente.length && /[a-z]/i.test(fuente[j])) j++;
+      salida += ' /x/ ';
+      previo = '/';
+      i = j;
+      continue;
+    }
+    salida += c;
+    if (!/\s/.test(c)) previo = c;
+    i++;
+  }
+  return salida;
 }
 
 const PROHIBIDO = [
@@ -35,28 +110,62 @@ const PROHIBIDO = [
   [/\brequire\s*\(/, 'require()'],
   [/\beval\s*\(/, 'eval()'],
   [/\bnew\s+Function\b/, 'new Function()'],
+  [/\bprocess\.(?:binding|dlopen)\b/, 'process.binding o process.dlopen'],
+];
+const RED = [
   [/\bfetch\b/, 'fetch'],
   [/\bWebSocket\b/, 'WebSocket'],
   [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
+  [/\bEventSource\b/, 'EventSource'],
   [/https?:\/\//i, 'una dirección http(s)'],
-  [/\bprocess\.binding\b/, 'process.binding'],
 ];
+const GLOBALES = [[/\b(?:process|globalThis|Deno|Bun)\b/, 'process, globalThis, Deno o Bun']];
+
+const LECTURA_FS = new Set(['readFileSync', 'readdirSync', 'lstatSync', 'readlinkSync']);
+const CON_PROCESO = new Set(['scripts/guardian.mjs', 'scripts/auditor.mjs']);
 
 for (const archivo of archivos(join(raiz, 'scripts'))) {
   if (!/\.(m?js|cjs)$/.test(archivo)) continue;
-  const nombre = relative(raiz, archivo);
-  const codigo = readFileSync(archivo, 'utf8');
+  const nombre = relative(raiz, archivo).replace(/\\/g, '/');
+  const fuente = readFileSync(archivo, 'utf8');
+  const codigo = soloCodigo(fuente);
 
-  const importaciones = [
-    ...codigo.matchAll(/\b(?:import|export)\b[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]/g),
-    ...codigo.matchAll(/\bimport\s*['"]([^'"]+)['"]/g),
-  ].map((m) => m[1]);
-  for (const modulo of importaciones) {
-    if (!modulo.startsWith('./')) errores.push(`${nombre}: importa "${modulo}" (solo se permiten archivos propios con "./")`);
+  // Solo sentencias import/export al comienzo de una línea: un patrón como
+  // /(?:import|from)/ dentro del código no es una importación.
+  for (const m of fuente.matchAll(/^[ \t]*(?:import|export)\b([^'"`;]*?)\bfrom\s*['"]([^'"]+)['"]/gm)) {
+    const [, que, modulo] = m;
+    if (modulo.startsWith('./')) continue;
+    if (nombre === 'scripts/auditor.mjs' && modulo === 'node:path') continue;
+    if (nombre === 'scripts/auditor.mjs' && modulo === 'node:fs') {
+      const nombres = /^\s*\{([^}]*)\}\s*$/.exec(que);
+      if (!nombres) {
+        errores.push(`${nombre}: importa node:fs entero (solo se permiten ${[...LECTURA_FS].join(', ')})`);
+        continue;
+      }
+      for (const n of nombres[1].split(',').map((x) => x.trim().split(/\s+as\s+/)[0]).filter(Boolean)) {
+        if (!LECTURA_FS.has(n)) errores.push(`${nombre}: importa ${n} de node:fs (solo se permiten ${[...LECTURA_FS].join(', ')})`);
+      }
+      continue;
+    }
+    errores.push(`${nombre}: importa "${modulo}" (solo se permiten archivos propios con "./")`);
+  }
+  for (const m of fuente.matchAll(/^[ \t]*import\s*['"]([^'"]+)['"]/gm)) {
+    if (!m[1].startsWith('./')) errores.push(`${nombre}: importa "${m[1]}" (solo se permiten archivos propios con "./")`);
   }
 
   for (const [regex, que] of PROHIBIDO) {
     if (regex.test(codigo)) errores.push(`${nombre}: usa ${que}`);
+  }
+  // Los archivos que no son el catálogo de patrones del Auditor ni siquiera
+  // pueden mencionar estos nombres, ni en un comentario.
+  const textoRed = nombre === 'scripts/auditor-reglas.mjs' ? codigo : fuente;
+  for (const [regex, que] of RED) {
+    if (regex.test(textoRed)) errores.push(`${nombre}: usa ${que}`);
+  }
+  if (!CON_PROCESO.has(nombre)) {
+    for (const [regex, que] of GLOBALES) {
+      if (regex.test(codigo)) errores.push(`${nombre}: usa ${que} (es un archivo de reglas: solo recibe texto y devuelve un resultado)`);
+    }
   }
 }
 
@@ -74,10 +183,30 @@ for (const [evento, grupos] of Object.entries(config.hooks ?? {})) {
     }
   }
 }
+if (config.modules !== undefined) errores.push('hooks/hooks.json: declara un mod ("modules"), que correría dentro de Claude Code');
+
+for (const archivo of archivos(join(raiz, 'skills'))) {
+  if (!archivo.endsWith('.md')) continue;
+  const nombre = relative(raiz, archivo).replace(/\\/g, '/');
+  const texto = readFileSync(archivo, 'utf8');
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(texto)?.[1] ?? '';
+  if (/^allowed-tools\s*:/im.test(frontmatter)) errores.push(`${nombre}: usa allowed-tools (las skills de Cabrestero no se dan permisos sin preguntar)`);
+  if (/^hooks\s*:/im.test(frontmatter)) errores.push(`${nombre}: registra hooks propios`);
+  if (/(?:^|\s)!`/.test(texto) || /^\s*```!/m.test(texto)) errores.push(`${nombre}: corre un comando al cargarse (!\`...\`)`);
+}
+
+const INVISIBLES = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+for (const carpeta of ['scripts', 'skills', 'hooks', '.claude-plugin']) {
+  for (const archivo of archivos(join(raiz, carpeta))) {
+    const lineas = readFileSync(archivo, 'utf8').split('\n');
+    const i = lineas.findIndex((l) => INVISIBLES.test(l));
+    if (i !== -1) errores.push(`${relative(raiz, archivo).replace(/\\/g, '/')}:${i + 1}: tiene texto invisible (cambio de dirección, ancho cero o etiqueta Unicode)`);
+  }
+}
 
 if (errores.length > 0) {
-  console.error('Se encontró código que podría usar la red o salirse del plugin:\n');
+  console.error('Se encontró código que podría usar la red, escribir en disco o salirse del plugin:\n');
   for (const e of errores) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log('OK: los scripts del plugin no usan la red, no lanzan procesos y solo importan archivos propios.');
+console.log('OK: el plugin no usa la red ni lanza procesos; solo el Auditor lee archivos, y solo para leerlos.');

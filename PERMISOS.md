@@ -2,10 +2,11 @@
 
 Este archivo dice, pieza por pieza, qué hace Cabrestero en tu equipo. Si una versión cambia algo de lo que aparece aquí, el [CHANGELOG](CHANGELOG.md) lo anota en la sección **Permisos** de esa versión.
 
-## Versión 0.4.2
+## Versión 0.5.0
 
 | Pieza | Cuándo corre | Qué lee | Qué escribe | Qué ejecuta | Red |
 | --- | --- | --- | --- | --- | --- |
+| Auditor: `skills/auditar/SKILL.md`, `scripts/auditor.mjs` y `scripts/auditor-reglas.mjs` | Solo cuando lo pides con `/cabrestero:auditar` y apruebas el comando que Claude va a correr | Los archivos de la carpeta que le pasas y nada fuera de ella. No sigue enlaces simbólicos ni lee `node_modules`, entornos de Python ni `.git` | Nada en disco. El informe sale por la salida estándar | `node scripts/auditor.mjs`, que corre Claude con tu permiso. Nunca ejecuta el plugin que revisa ni lanza otros procesos | Ninguna |
 | Guardián: `hooks/hooks.json`, `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs` | Antes de cada `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Grep`, `Bash` y `PowerShell`, y cada vez que envías un mensaje | El JSON que Claude Code le pasa por la entrada estándar y cinco variables de entorno: `CABRESTERO_GUARDIAN`, `CLAUDE_PLUGIN_OPTION_MODO_ESTRICTO`, `CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES`, `CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES` y `CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES`. No abre ningún archivo | Nada en disco. Su respuesta va a Claude Code por la salida estándar | `node scripts/guardian.mjs`, con un límite de 10 segundos. No lanza otros procesos | Ninguna |
 
 ### Qué recibe el Guardián
@@ -51,12 +52,25 @@ Claude Code guarda estas opciones en tu `settings.json`, en `pluginConfigs`. Cab
 - No cambia tu configuración de Claude Code.
 - No instala dependencias: el plugin no tiene dependencias.
 
+### Qué lee el Auditor
+
+El Auditor es la única pieza de Cabrestero que abre archivos, y solo para leerlos:
+
+- Solo corre cuando tú lo pides. La skill le dice a Claude qué comando correr, y Claude Code te pide permiso antes. La skill no se da permisos sin preguntar (`allowed-tools`) ni corre comandos al cargarse.
+- De `node:fs` solo usa `readdirSync`, `lstatSync`, `readlinkSync` y `readFileSync`, y de `node:path` funciones para armar rutas. No usa nada que escriba, borre o cambie archivos.
+- Solo lee dentro de la carpeta que le pasas. Un enlace simbólico no se sigue: si apunta fuera de la carpeta, el informe lo dice sin abrirlo.
+- No lee `node_modules`, `.venv`, `venv`, `site-packages` ni `bower_components`: solo cuenta cuántos paquetes hay. No entra a `.git`.
+- Lee como máximo 10 000 archivos, 8 MB por archivo y 64 MB en total. Lo que pase de ahí aparece en el informe como no revisado.
+- Lo que lee se revisa en memoria mientras corre y no se guarda. Si encuentra una clave, el informe muestra solo su comienzo y su largo.
+- No lee ninguna variable de entorno ni ninguna opción, salvo el idioma del informe, que la skill le pasa como argumento (`--ingles`).
+
 ### Archivos que no corren en tu equipo
 
 Al instalar el plugin se descarga el repositorio completo, así que `test/` y `.github/` también llegan a tu equipo. Claude Code no los ejecuta: solo corren en el CI de GitHub.
 
 ### Cómo verificarlo
 
-- Lee `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs`: no importan ningún módulo de Node, solo se importan entre ellos.
-- Corre `node .github/scripts/verificar-sin-red.mjs`: falla si el código del plugin importa algo, usa `fetch` o menciona una dirección web.
+- Lee `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs`: no importan ningún módulo de Node, solo se importan entre ellos. `scripts/auditor-reglas.mjs` tampoco, y `scripts/auditor.mjs` solo importa las cuatro funciones de lectura de `node:fs` y `node:path`.
+- Corre `node .github/scripts/verificar-sin-red.mjs`: falla si el código del plugin importa algo más, usa `fetch` o menciona una dirección web, si una skill se da permisos o corre comandos al cargarse, o si un archivo del plugin trae texto invisible.
+- Corre el Auditor sobre Cabrestero mismo: `node scripts/auditor.mjs .`.
 - Corre `claude plugin validate .` para ver los componentes que Claude Code va a cargar.
