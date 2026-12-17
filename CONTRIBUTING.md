@@ -41,7 +41,7 @@ Esta es la política de pruebas del proyecto: **todo cambio de comportamiento tr
 - Una regla o un formato de clave nuevo trae al menos una prueba que lo detecta y otra con un caso parecido que no debe generar aviso, para cuidar los falsos positivos.
 - Un error corregido trae una prueba que fallaba antes de la corrección.
 - Las claves de prueba se arman en tiempo de ejecución, por pedazos (mira `CLAVES` en `test/guardian.test.mjs`). Así el repositorio no tiene cadenas con forma de clave real.
-- `npm test` corre las pruebas y el fuzzing. Las pruebas cubren el 100 % de las líneas de `scripts/`, salvo los errores del sistema de archivos del Auditor que no se pueden provocar en una prueba (marcados con `node:coverage ignore`); un cambio no debe bajar esa cobertura. Para verla: `node --test --experimental-test-coverage test/guardian.test.mjs test/fuzz.test.mjs test/auditor.test.mjs`.
+- `npm test` corre las pruebas y el fuzzing. Las pruebas cubren el 100 % de las líneas de `scripts/`, salvo los errores del sistema de archivos que no se pueden provocar en una prueba (marcados con `node:coverage ignore`); un cambio no debe bajar esa cobertura. `npm run cobertura` la mide y falla si baja del 100 %; el CI la corre en cada cambio.
 - Una regla nueva del Auditor necesita su prueba en `test/auditor.test.mjs`, y Cabrestero debe seguir revisándose a sí mismo sin hallazgos altos.
 
 ### Revisiones automáticas
@@ -50,7 +50,8 @@ Esta es la política de pruebas del proyecto: **todo cambio de comportamiento tr
 npm test                           # pruebas y fuzzing
 npm ci --prefix .github/validar    # una vez: instala ESLint y Claude Code fijados por hash
 npm run lint                       # ESLint sin errores
-npm run verificar                  # el código del plugin no usa la red ni lanza procesos
+npm run verificar                  # el código del plugin no usa la red ni lanza procesos, y solo el registro escribe
+npm run cobertura                  # las pruebas recorren el 100 % de las líneas de scripts/
 reuse lint                         # cada archivo tiene copyright y licencia (pip install reuse)
 .github/validar/node_modules/.bin/claude plugin validate . --strict
 ```

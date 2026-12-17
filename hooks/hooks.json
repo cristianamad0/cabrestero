@@ -1,5 +1,5 @@
 {
-  "description": "Guardián de Cabrestero: revisa cada Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Bash y PowerShell antes de que corra, y cada mensaje que envías. Te pregunta si Claude va a tocar archivos con secretos, volcar variables de entorno o escribir una clave real dentro de un archivo, y detiene un mensaje tuyo que traiga una clave real; en modo estricto bloquea leer archivos con secretos. No usa la red.",
+  "description": "Guardián de Cabrestero: revisa cada Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Bash y PowerShell antes de que corra, y cada mensaje que envías. Te pregunta si Claude va a tocar archivos con secretos, volcar variables de entorno o escribir una clave real dentro de un archivo, y detiene un mensaje tuyo que traiga una clave real; en modo estricto bloquea leer archivos con secretos. Si activas el registro local, también corre en segundo plano después de esas herramientas para anotar si se ejecutó una acción por la que preguntó. No usa la red.",
   "hooks": {
     "PreToolUse": [
       {
@@ -27,6 +27,38 @@
               "${CLAUDE_PLUGIN_ROOT}/scripts/guardian.mjs"
             ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/guardian.mjs"
+            ],
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/guardian.mjs"
+            ],
+            "timeout": 10,
+            "async": true
           }
         ]
       }

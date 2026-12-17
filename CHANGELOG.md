@@ -6,6 +6,24 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-17
+
+### Agregado
+
+- **Registro local del Guardián**, opcional y apagado por defecto (opción `registro_local`). Anota en tu equipo cada pregunta, bloqueo o mensaje detenido, y si la acción se ejecutó o falló después. Cada línea solo tiene la fecha, la herramienta, el tipo de hallazgo y el identificador de la llamada: el formato no tiene campos para rutas, comandos, texto ni claves.
+- Skill `/cabrestero:registro`: muestra el resumen del registro en español o inglés. No dice "rechazaste", porque Claude Code no les avisa a los hooks cuando dices que no.
+- El Auditor avisa, como dato informativo, cuando un plugin trae código que escribe archivos en disco (regla `escribe`). Sobre el propio Cabrestero lo dice del registro local.
+- "Promesas y cómo se comprueban" en los dos README: cada promesa con la prueba o el chequeo del CI que la comprueba.
+- El CI mide la cobertura (`npm run cobertura`) y falla si las pruebas dejan de recorrer el 100 % de las líneas de `scripts/`.
+- `verificar-sin-red.mjs` revisa también que el registro solo importe de `node:fs` funciones para crear su carpeta, agregar líneas y leer, que cada `openSync` abra en solo lectura o para agregar al final (nunca con `O_TRUNC` ni `O_RDWR`), y que los hooks de después de una herramienta corran en segundo plano.
+
+### Permisos
+
+- **Nuevo, solo si activas el registro local:** `scripts/registro.mjs` crea la carpeta de datos del plugin (`~/.claude/plugins/data/cabrestero-cabrestero/`) si no existe y agrega líneas a `guardian-registro.jsonl`, con permisos 0600, sin seguir enlaces y hasta 1 MiB. Nunca borra, renombra ni reemplaza archivos. Claude Code borra esa carpeta al desinstalar el plugin, salvo con `--keep-data`.
+- **Nuevo:** el Guardián también corre después de `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Grep`, `Bash` y `PowerShell` (`PostToolUse` y `PostToolUseFailure`), en segundo plano. Con el registro apagado arranca, lee su entrada y termina sin hacer nada; con el registro activo, anota si se ejecutó una acción por la que preguntó. Nunca responde nada en esos eventos.
+- El Guardián lee una variable más, `CLAUDE_PLUGIN_OPTION_REGISTRO_LOCAL`, y con el registro activo también `CLAUDE_PLUGIN_DATA`. Sus respuestas son las mismas que en la 0.5.0.
+- Sin cambios en el Auditor: sigue solo leyendo.
+
 ## [0.5.0] - 2026-12-17
 
 ### Agregado

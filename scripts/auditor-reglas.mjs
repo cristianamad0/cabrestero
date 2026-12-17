@@ -495,6 +495,21 @@ const REGLAS = [
     ],
   },
   {
+    id: 'escribe',
+    nivel: 'info',
+    en: ['js', 'py'],
+    fueraDeTextos: true,
+    msg: m('escribe archivos en disco', 'writes files to disk'),
+    pistas: ['writefile', 'appendfile', 'writesync', 'createwritestream', 'o_append', 'o_wronly', 'o_creat', 'write_text', 'write_bytes'],
+    re: [
+      /\b(?:writeFileSync|writeFile|appendFileSync|appendFile|writeSync|createWriteStream)\s*\(/,
+      /\bO_(?:WRONLY|APPEND|CREAT)\b/,
+      /\.write_(?:text|bytes)\s*\(/,
+    ],
+  },
+  // En Python el modo de open() va entre comillas: esta parte mira la línea entera.
+  { id: 'escribe', nivel: 'info', en: ['py'], msg: null, pistas: ['open('], re: [/(?<![\w.])open\s*\([^)\n]{0,200},\s*(?:mode\s*=\s*)?['"][wax]b?\+?['"]/] },
+  {
     id: 'persistencia',
     nivel: 'alto',
     msg: m('puede quedarse instalado en tu sistema y correr solo', 'can install itself on your system to run on its own'),

@@ -384,7 +384,7 @@ test('rutaSensible, buscarSensible y buscarVariables devuelven qué coincidió',
 });
 
 test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
-  const base = { apagado: false, estricto: false, revisarClaves: true, revisarMensajes: true, ingles: false };
+  const base = { apagado: false, estricto: false, revisarClaves: true, revisarMensajes: true, ingles: false, registro: false };
   assert.deepEqual(leerOpciones({}), base);
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'apagado' }), { ...base, apagado: true });
   assert.deepEqual(leerOpciones({ CABRESTERO_GUARDIAN: 'OFF' }), { ...base, apagado: true });
@@ -394,6 +394,8 @@ test('leerOpciones: interruptor, modo estricto y revisión de claves', () => {
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES: 'true' }), base);
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES: 'false' }), { ...base, revisarMensajes: false });
   assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES: 'true' }), { ...base, ingles: true });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REGISTRO_LOCAL: 'true' }), { ...base, registro: true });
+  assert.deepEqual(leerOpciones({ CLAUDE_PLUGIN_OPTION_REGISTRO_LOCAL: 'false' }), base);
 });
 
 // Pruebas del script completo, como lo ejecuta Claude Code.

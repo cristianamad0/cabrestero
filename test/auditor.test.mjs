@@ -247,6 +247,26 @@ test('Cabrestero se revisa a sí mismo sin hallazgos altos', () => {
     ['hook-mensajes'],
   );
   assert.ok(p.inv.skills.includes('auditar'));
+  assert.ok(p.inv.skills.includes('registro'));
+  // Y dice, sin esconderlo, que el registro local escribe en disco, y solo ese archivo.
+  const escriben = p.hallazgos.filter((h) => h.id === 'escribe' && !h.desarrollo).map((h) => h.archivo);
+  assert.deepEqual([...new Set(escriben)], ['scripts/registro.mjs']);
+});
+
+test('reconoce el código que escribe archivos, y no los textos ni las lecturas', () => {
+  const dir = crear({
+    '.claude-plugin/plugin.json': { name: 'escritor', version: '1.0.0' },
+    'scripts/a.mjs': "import { writeFileSync } from 'node:fs';\nwriteFileSync('/tmp/x', 'hola');\n",
+    'scripts/b.js': "const fd = fs.openSync(ruta, fs.constants.O_WRONLY | fs.constants.O_APPEND);\n",
+    'scripts/c.py': "with open(ruta, 'a') as f:\n    f.write('x')\n",
+    'scripts/d.py': "Path(ruta).write_text('x')\n",
+    'scripts/e.mjs': "const s = 'writeFileSync(ruta)';\nconst t = readFileSync(ruta, 'utf8');\n",
+    'scripts/f.py': "with open(ruta) as f:\n    print(f.read())\nwith open(ruta, 'r') as g:\n    pass\n",
+  });
+  const p = de(revisar(dir), 'escritor');
+  const archivos = [...new Set(p.hallazgos.filter((h) => h.id === 'escribe').map((h) => h.archivo))].sort();
+  assert.deepEqual(archivos, ['scripts/a.mjs', 'scripts/b.js', 'scripts/c.py', 'scripts/d.py']);
+  assert.ok(p.hallazgos.filter((h) => h.id === 'escribe').every((h) => h.nivel === 'info'));
 });
 
 test('un marketplace: revisa los plugins locales y lista los que vienen de otra parte', () => {
