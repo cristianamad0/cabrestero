@@ -6,12 +6,22 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-15
+
 ### Agregado
 
+- **Auditor de plugins** (`/cabrestero:auditar`): revisa un plugin o un marketplace antes de instalarlo, sin ejecutarlo, y entrega un informe en español o inglés. Muestra qué trae (skills, comandos, agentes, hooks, servidores MCP y LSP, monitores, mods, ejecutables en `bin/`, opciones) y señala, en tres niveles, los hooks que reciben tus mensajes, responden permisos o envían datos; las skills y comandos que se dan permisos sin preguntar; los servidores MCP remotos, sin cifrar o que descargan paquetes sin versión fija; el código que usa la red, lanza programas, descarga y ejecuta, usa `eval`, está ofuscado, instala paquetes, borra datos, se instala en tu sistema, toca la configuración de Claude Code o lee el historial, las variables de entorno o archivos con secretos; los mods que interceptan peticiones o cambian el prompt; las claves escritas, y el texto invisible o las frases que le dan órdenes a Claude. El informe lo arma código, no la IA.
+- `verificar-sin-red.mjs` revisa también que el Auditor solo importe funciones de lectura, que las skills no se den permisos ni corran comandos al cargarse, y que ningún archivo del plugin traiga texto invisible. Revisa la red sobre el código sin comentarios, textos ni expresiones regulares.
+- Pruebas del Auditor: un plugin con todas las señales armado en una carpeta temporal, todas las formas de declarar componentes, textos armados para volverlo lento, configuraciones al azar y la revisión de Cabrestero a sí mismo.
 - Insignia [OpenSSF Baseline](https://www.bestpractices.dev/projects/18016/baseline-2), nivel 2, en los dos README.
 - El CI revisa que cada commit de un PR lleve `Signed-off-by` con el correo de su autor (workflow `dco.yml`), y `main` lo exige antes de unir.
 - El código de conducta dice con honestidad qué pasa con un reporte sobre el mantenedor: hoy nadie del proyecto puede juzgarlo, y explica las salidas que hay mientras llega un segundo mantenedor.
 - CONTRIBUTING.md explica cómo se eligen, se obtienen y se vigilan las dependencias de desarrollo, y GOVERNANCE.md dice quién tiene acceso a cada recurso sensible del proyecto.
+
+### Permisos
+
+- **Nuevo:** la skill `/cabrestero:auditar`. Cuando la pides, Claude corre `node scripts/auditor.mjs` con tu permiso. Ese script lee los archivos de la carpeta que le pasas, sin seguir enlaces y con límites de cantidad y tamaño, solo con funciones de lectura de `node:fs`: abre cada archivo una vez, en solo lectura y sin seguir enlaces, y lo revisa y lo lee por ese mismo descriptor. No escribe en disco, no ejecuta el plugin revisado, no lanza procesos y no usa la red. No corre solo: no es un hook.
+- Sin cambios en el Guardián: corre en los mismos momentos y lee, escribe y ejecuta lo mismo que en la 0.4.2.
 
 ## [0.4.2] - 2026-12-11
 
