@@ -20,7 +20,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ### Permisos
 
-- **Nuevo:** la skill `/cabrestero:auditar`. Cuando la pides, Claude corre `node scripts/auditor.mjs` con tu permiso. Ese script lee los archivos de la carpeta que le pasas, sin seguir enlaces y con límites de cantidad y tamaño, usando solo `readdirSync`, `lstatSync`, `readlinkSync` y `readFileSync`. No escribe en disco, no ejecuta el plugin revisado, no lanza procesos y no usa la red. No corre solo: no es un hook.
+- **Nuevo:** la skill `/cabrestero:auditar`. Cuando la pides, Claude corre `node scripts/auditor.mjs` con tu permiso. Ese script lee los archivos de la carpeta que le pasas, sin seguir enlaces y con límites de cantidad y tamaño, solo con funciones de lectura de `node:fs`: abre cada archivo una vez, en solo lectura y sin seguir enlaces, y lo revisa y lo lee por ese mismo descriptor. No escribe en disco, no ejecuta el plugin revisado, no lanza procesos y no usa la red. No corre solo: no es un hook.
 - Sin cambios en el Guardián: corre en los mismos momentos y lee, escribe y ejecuta lo mismo que en la 0.4.2.
 
 ## [0.4.2] - 2026-12-11

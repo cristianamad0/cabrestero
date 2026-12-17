@@ -57,7 +57,8 @@ Claude Code guarda estas opciones en tu `settings.json`, en `pluginConfigs`. Cab
 El Auditor es la única pieza de Cabrestero que abre archivos, y solo para leerlos:
 
 - Solo corre cuando tú lo pides. La skill le dice a Claude qué comando correr, y Claude Code te pide permiso antes. La skill no se da permisos sin preguntar (`allowed-tools`) ni corre comandos al cargarse.
-- De `node:fs` solo usa `readdirSync`, `lstatSync`, `readlinkSync` y `readFileSync`, y de `node:path` funciones para armar rutas. No usa nada que escriba, borre o cambie archivos.
+- De `node:fs` solo usa funciones que leen: `readdirSync`, `lstatSync` y `readlinkSync` para recorrer la carpeta, y `openSync` (en solo lectura y sin seguir enlaces), `fstatSync`, `readFileSync` y `closeSync` para leer cada archivo. De `node:path`, funciones para armar rutas. No usa nada que escriba, borre o cambie archivos.
+- Cada archivo se abre una sola vez y se revisa y se lee por ese mismo descriptor: si alguien lo cambiara mientras tanto por un enlace a otro archivo, el Auditor no leería el otro archivo.
 - Solo lee dentro de la carpeta que le pasas. Un enlace simbólico no se sigue: si apunta fuera de la carpeta, el informe lo dice sin abrirlo.
 - No lee `node_modules`, `.venv`, `venv`, `site-packages` ni `bower_components`: solo cuenta cuántos paquetes hay. No entra a `.git`.
 - Lee como máximo 10 000 archivos, 8 MB por archivo y 64 MB en total. Lo que pase de ahí aparece en el informe como no revisado.
@@ -70,7 +71,7 @@ Al instalar el plugin se descarga el repositorio completo, así que `test/` y `.
 
 ### Cómo verificarlo
 
-- Lee `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs`: no importan ningún módulo de Node, solo se importan entre ellos. `scripts/auditor-reglas.mjs` tampoco, y `scripts/auditor.mjs` solo importa las cuatro funciones de lectura de `node:fs` y `node:path`.
+- Lee `scripts/guardian.mjs`, `scripts/guardian-reglas.mjs` y `scripts/claves.mjs`: no importan ningún módulo de Node, solo se importan entre ellos. `scripts/auditor-reglas.mjs` tampoco, y `scripts/auditor.mjs` solo importa funciones de lectura de `node:fs` y `node:path`, y el CI revisa que cada `openSync` abra en solo lectura.
 - Corre `node .github/scripts/verificar-sin-red.mjs`: falla si el código del plugin importa algo más, usa `fetch` o menciona una dirección web, si una skill se da permisos o corre comandos al cargarse, o si un archivo del plugin trae texto invisible.
 - Corre el Auditor sobre Cabrestero mismo: `node scripts/auditor.mjs .`.
 - Corre `claude plugin validate .` para ver los componentes que Claude Code va a cargar.

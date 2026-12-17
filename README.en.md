@@ -193,7 +193,7 @@ And one golden rule: don't paste secrets to Claude in the chat. The Guardian sto
 
 - [PERMISOS.md](PERMISOS.md) says what each piece reads, writes and runs, and [PRIVACIDAD.md](PRIVACIDAD.md) what happens to your data: nothing leaves your machine. Both are in Spanish; PRIVACIDAD.md ends with an English summary.
 - The manifest declares that the plugin connects to no server (`"network": { "hosts": [] }`), and `claude plugin validate` shows it.
-- The Guardian imports no Node module. The Auditor only imports the four `node:fs` functions that read (never the ones that write), and only runs when you ask. CI fails if that changes, if anything that could use the network or start processes shows up, if a skill grants itself permissions without asking, or if a plugin file contains invisible text ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- The Guardian imports no Node module. The Auditor only imports `node:fs` functions that read (never the ones that write), opens every file read-only, and only runs when you ask. CI fails if that changes, if anything that could use the network or start processes shows up, if a skill grants itself permissions without asking, or if a plugin file contains invisible text ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
 - Every version notes in the [CHANGELOG](CHANGELOG.md) which permissions changed.
 
 ## Security

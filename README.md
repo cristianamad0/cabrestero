@@ -191,7 +191,7 @@ Y una regla de oro: no le pegues secretos a Claude en el chat. El Guardián deti
 
 - [PERMISOS.md](PERMISOS.md) dice qué lee, qué escribe y qué ejecuta cada pieza, y [PRIVACIDAD.md](PRIVACIDAD.md) qué pasa con tus datos: nada sale de tu equipo.
 - El manifiesto declara que el plugin no se conecta a ningún servidor (`"network": { "hosts": [] }`), y `claude plugin validate` lo muestra.
-- El Guardián no importa ningún módulo de Node. El Auditor solo importa de `node:fs` las cuatro funciones que leen (nunca las que escriben), y solo cuando tú lo pides. El CI falla si eso cambia, si aparece algo que pueda usar la red o lanzar procesos, si una skill se da permisos sin preguntar o si un archivo del plugin trae texto invisible ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- El Guardián no importa ningún módulo de Node. El Auditor solo importa de `node:fs` funciones que leen (nunca las que escriben), abre cada archivo en solo lectura y solo corre cuando tú lo pides. El CI falla si eso cambia, si aparece algo que pueda usar la red o lanzar procesos, si una skill se da permisos sin preguntar o si un archivo del plugin trae texto invisible ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
 - Cada versión anota en el [CHANGELOG](CHANGELOG.md) qué permisos cambiaron.
 
 ## Seguridad

@@ -8,8 +8,10 @@
 // Reglas para todo archivo .mjs/.js dentro de scripts/:
 //   1. Solo puede importar archivos del propio plugin (rutas que empiezan con "./").
 //      La única excepción es scripts/auditor.mjs, que lee el plugin que le
-//      pides revisar: puede importar de node:fs solo readFileSync, readdirSync,
-//      lstatSync y readlinkSync (nada que escriba), y node:path.
+//      pides revisar: puede importar de node:fs solo funciones que leen
+//      (readdirSync, lstatSync, readlinkSync, openSync, fstatSync,
+//      readFileSync, closeSync y las constantes), y node:path. Cada openSync
+//      tiene que abrir en solo lectura (O_RDONLY) y sin banderas de escritura.
 //   2. No puede usar import() dinámico, require(), eval(), new Function() ni
 //      process.binding o process.dlopen.
 //   3. No puede usar fetch, WebSocket, XMLHttpRequest ni EventSource, ni
@@ -121,7 +123,8 @@ const RED = [
 ];
 const GLOBALES = [[/\b(?:process|globalThis|Deno|Bun)\b/, 'process, globalThis, Deno o Bun']];
 
-const LECTURA_FS = new Set(['readFileSync', 'readdirSync', 'lstatSync', 'readlinkSync']);
+const LECTURA_FS = new Set(['readFileSync', 'readdirSync', 'lstatSync', 'readlinkSync', 'openSync', 'fstatSync', 'closeSync', 'constants']);
+const ESCRITURA = /O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|O_EXCL|['"](?:[wa]\+?|r\+|[wa]x\+?)['"]/;
 const CON_PROCESO = new Set(['scripts/guardian.mjs', 'scripts/auditor.mjs']);
 
 for (const archivo of archivos(join(raiz, 'scripts'))) {
@@ -153,6 +156,16 @@ for (const archivo of archivos(join(raiz, 'scripts'))) {
     if (!m[1].startsWith('./')) errores.push(`${nombre}: importa "${m[1]}" (solo se permiten archivos propios con "./")`);
   }
 
+  // Un openSync del Auditor solo puede abrir para leer.
+  if (nombre === 'scripts/auditor.mjs') {
+    const banderas = new Map([...fuente.matchAll(/\bconst\s+(\w+)\s*=\s*([^;]+);/g)].map((x) => [x[1], x[2]]));
+    for (const llamada of codigo.matchAll(/\bopenSync\s*\(([^)]*)\)/g)) {
+      const argumentos = llamada[1].split(',').map((x) => x.trim());
+      const modo = argumentos[1] ?? '';
+      const valor = banderas.get(modo) ?? modo;
+      if (!/O_RDONLY/.test(valor) || ESCRITURA.test(valor)) errores.push(`${nombre}: openSync con un modo que no es de solo lectura (${modo || 'sin modo'})`);
+    }
+  }
   for (const [regex, que] of PROHIBIDO) {
     if (regex.test(codigo)) errores.push(`${nombre}: usa ${que}`);
   }
@@ -209,4 +222,4 @@ if (errores.length > 0) {
   for (const e of errores) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log('OK: el plugin no usa la red ni lanza procesos; solo el Auditor lee archivos, y solo para leerlos.');
+console.log('OK: el plugin no usa la red ni lanza procesos; solo el Auditor abre archivos, y solo para leerlos.');

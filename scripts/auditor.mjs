@@ -14,9 +14,13 @@
 // auditor-reglas.mjs.
 //
 // Es el único archivo de Cabrestero que abre archivos, y solo para leer:
-// - Solo usa readdirSync, lstatSync, readlinkSync y readFileSync de node:fs,
-//   y funciones de node:path para armar rutas. No escribe, no borra y no
-//   cambia nada en disco.
+// - De node:fs solo usa funciones que leen: readdirSync, lstatSync,
+//   readlinkSync, y openSync, fstatSync, readFileSync y closeSync para abrir
+//   cada archivo en modo de solo lectura. De node:path, funciones para armar
+//   rutas. No escribe, no borra y no cambia nada en disco.
+// - Cada archivo se abre una sola vez, sin seguir enlaces, y se revisa y se
+//   lee por ese mismo descriptor: si alguien lo cambia mientras tanto por un
+//   enlace a otro archivo, no se lee el otro archivo.
 // - Solo lee dentro de la carpeta que le pasas. No sigue enlaces simbólicos:
 //   si uno apunta fuera de la carpeta, lo reporta sin abrirlo.
 // - No lee node_modules, entornos virtuales de Python ni .git: solo los cuenta.
@@ -26,7 +30,7 @@
 // - Nunca ejecuta el plugin revisado, no lanza procesos y no usa la red.
 //   .github/scripts/verificar-sin-red.mjs lo revisa en cada cambio.
 
-import { lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 import { auditar, clasificarBytes, informe } from './auditor-reglas.mjs';
 
@@ -36,6 +40,10 @@ const MAX_TOTAL = 64 * 1024 * 1024;
 const MAX_PROFUNDIDAD = 20;
 const TERCEROS = new Set(['node_modules', '.venv', 'venv', 'site-packages', 'bower_components']);
 const IGNORADOS = new Set(['.git', '__pycache__', '.DS_Store']);
+
+// Solo lectura, sin seguir enlaces y sin quedarse esperando en una tubería.
+// En Windows no existen O_NOFOLLOW ni O_NONBLOCK: valen 0.
+const SOLO_LECTURA = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
 
 const dentro = (raiz, ruta) => ruta === raiz || ruta.startsWith(raiz.endsWith(sep) ? raiz : raiz + sep);
 
@@ -98,27 +106,34 @@ export function leerCarpeta(ruta, limites = {}) {
           if (cuenta === maxArchivos + 1) omitidos.push(`más de ${maxArchivos} archivos: el resto no se revisó`);
           continue;
         }
-        let bytes;
+        // Se abre una vez y todo lo demás va por el descriptor: no hay
+        // espacio para cambiar el archivo entre revisarlo y leerlo.
+        let fd;
         try {
-          bytes = lstatSync(absHijo).size;
+          fd = openSync(absHijo, SOLO_LECTURA);
         } catch (error) /* node:coverage ignore next 4 */ {
           omitidos.push(`${r} (${error.code ?? error.message})`);
           continue;
         }
-        if (bytes > MAX_POR_ARCHIVO || total + bytes > maxTotal) {
-          archivos.push({ ruta: r, tipo: 'archivo', bytes, texto: null, omitido: true });
-          continue;
-        }
-        let contenido;
         try {
-          contenido = readFileSync(absHijo);
-        } catch (error) /* node:coverage ignore next 4 */ {
+          const info = fstatSync(fd);
+          if (!info.isFile()) /* node:coverage ignore next 3 */ {
+            archivos.push({ ruta: r, tipo: 'otro' });
+            continue;
+          }
+          if (info.size > MAX_POR_ARCHIVO || total + info.size > maxTotal) {
+            archivos.push({ ruta: r, tipo: 'archivo', bytes: info.size, texto: null, omitido: true });
+            continue;
+          }
+          const contenido = readFileSync(fd);
+          total += contenido.length;
+          const { binario, formato } = clasificarBytes(contenido);
+          archivos.push({ ruta: r, tipo: 'archivo', bytes: contenido.length, binario, formato, texto: binario ? null : contenido.toString('utf8') });
+        } catch (error) /* node:coverage ignore next 3 */ {
           omitidos.push(`${r} (${error.code ?? error.message})`);
-          continue;
+        } finally {
+          closeSync(fd);
         }
-        total += contenido.length;
-        const { binario, formato } = clasificarBytes(contenido);
-        archivos.push({ ruta: r, tipo: 'archivo', bytes: contenido.length, binario, formato, texto: binario ? null : contenido.toString('utf8') });
       } else {
         archivos.push({ ruta: r, tipo: 'otro' });
       }
