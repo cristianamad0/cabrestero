@@ -6,7 +6,7 @@ Cada versión tiene una sección **Permisos** que dice qué cambió en lo que el
 
 ## [Sin publicar]
 
-## [0.5.0] - 2026-12-15
+## [0.5.0] - 2026-12-17
 
 ### Agregado
 
