@@ -44,6 +44,11 @@ jobs:
       - name: Pruebas
         run: npm test
 
+      # La cobertura se mide una vez: el código es el mismo en todos los sistemas.
+      - name: Cobertura (100 % de las líneas de scripts/)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run cobertura
+
       - name: Cero red
         run: npm run verificar
 

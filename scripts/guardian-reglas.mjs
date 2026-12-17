@@ -298,6 +298,7 @@ function avisoDeClave(herramienta, datos, opciones) {
   return {
     decision: 'ask',
     motivo: t.clave(paraMostrar(nombre), t.nombre(clave.nombre), t.detalles(clave, herramienta), plantilla),
+    tipo: clave.nombre,
   };
 }
 
@@ -310,7 +311,10 @@ function avisoDeClave(herramienta, datos, opciones) {
  * escribir. Por defecto sí las busca.
  * opciones.ingles: si es true, los avisos salen en inglés.
  *
- * Devuelve null (el Guardián no interviene) o { decision, motivo }.
+ * Devuelve null (el Guardián no interviene) o { decision, motivo, tipo }.
+ * tipo es el nombre del hallazgo, siempre de NOMBRES_DE_REGLAS o de
+ * NOMBRES_DE_FORMATOS: el registro local guarda solo eso, nunca la ruta,
+ * el comando ni el texto.
  */
 export function evaluar(entrada, opciones = {}) {
   if (!entrada || typeof entrada !== 'object') return null;
@@ -338,7 +342,7 @@ export function evaluar(entrada, opciones = {}) {
   const n = t.nombre(hallazgo.nombre);
 
   if (LECTURAS.has(herramienta) && opciones.estricto) {
-    return { decision: 'deny', motivo: t.estricto(herramienta, c, n) };
+    return { decision: 'deny', motivo: t.estricto(herramienta, c, n), tipo: hallazgo.nombre };
   }
 
   let motivo;
@@ -346,7 +350,7 @@ export function evaluar(entrada, opciones = {}) {
   else if (herramienta === 'Grep') motivo = t.buscar(c, n);
   else if (COMANDOS.has(herramienta)) motivo = t.comando(c, n);
   else motivo = t.escribir(c, n);
-  return { decision: 'ask', motivo };
+  return { decision: 'ask', motivo, tipo: hallazgo.nombre };
 }
 
 /**
@@ -357,14 +361,14 @@ export function evaluar(entrada, opciones = {}) {
  * opciones.revisarMensajes: si es false, no revisa los mensajes.
  * opciones.ingles: si es true, el aviso sale en inglés.
  *
- * Devuelve null o { decision: 'block', motivo }.
+ * Devuelve null o { decision: 'block', motivo, tipo }.
  */
 export function evaluarMensaje(entrada, opciones = {}) {
   if (!entrada || typeof entrada !== 'object' || opciones.revisarMensajes === false) return null;
   const clave = buscarClave(entrada.prompt);
   if (!clave) return null;
   const t = textos(opciones);
-  return { decision: 'block', motivo: t.mensaje(t.nombre(clave.nombre), t.detalles(clave)) };
+  return { decision: 'block', motivo: t.mensaje(t.nombre(clave.nombre), t.detalles(clave)), tipo: clave.nombre };
 }
 
 /** Arma el JSON que Claude Code espera de un hook UserPromptSubmit. */
@@ -399,6 +403,8 @@ export function salidaHook(resultado) {
  *   traen una clave (la opción "revisar_mensajes"). Sin valor, sí los revisa.
  * - CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES=true: avisos en inglés (la opción
  *   "mensajes_en_ingles").
+ * - CLAUDE_PLUGIN_OPTION_REGISTRO_LOCAL=true: anotar en el registro local
+ *   (la opción "registro_local"). Sin valor, no se anota nada.
  */
 export function leerOpciones(entorno = {}) {
   const valor = (nombre) => String(entorno[nombre] ?? '').trim();
@@ -407,5 +413,6 @@ export function leerOpciones(entorno = {}) {
   const revisarClaves = !/^(apagado|off|0|false|no)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REVISAR_CLAVES'));
   const revisarMensajes = !/^(apagado|off|0|false|no)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REVISAR_MENSAJES'));
   const ingles = /^(true|1|si|sí|yes)$/i.test(valor('CLAUDE_PLUGIN_OPTION_MENSAJES_EN_INGLES'));
-  return { apagado, estricto, revisarClaves, revisarMensajes, ingles };
+  const registro = /^(true|1|si|sí|yes)$/i.test(valor('CLAUDE_PLUGIN_OPTION_REGISTRO_LOCAL'));
+  return { apagado, estricto, revisarClaves, revisarMensajes, ingles, registro };
 }

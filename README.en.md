@@ -8,7 +8,7 @@ A Claude Code plugin made in Spanish, focused on security and transparency. No t
 
 In the Colombian Llanos, the *cabrestero* is the cowhand who rides at the front of the herd and leads it along the trail. This plugin plays that role inside Claude Code: it checks each sensitive action before it happens, tells you what it found, and lets you decide.
 
-> **Status:** version 0.5.0. It includes two modules: the **Guardian**, which reviews every sensitive action before it happens, and the **Auditor**, which reviews another plugin before you install it. The other modules are on the [roadmap](#roadmap).
+> **Status:** version 0.6.0. It includes two modules: the **Guardian**, which reviews every sensitive action before it happens and, if you want, keeps a local log of what it checked, and the **Auditor**, which reviews another plugin before you install it. The other modules are on the [roadmap](#roadmap).
 
 ## Why Cabrestero
 
@@ -20,7 +20,7 @@ Before writing any code, we reviewed what users criticize about other security p
 | Warnings that don't say which plugin they come from or how to turn them off | Every message starts with "Cabrestero · Guardian", says what it found and how to turn it off, and fits in the permission dialog without scrolling |
 | Rules you can't override, which end up disabled | By default it **asks you** and you decide. Full blocking is optional (strict mode) |
 | Python dependencies, cloud accounts, or data sent to a server | It only needs Node.js. Everything runs on your machine, with no account and no network. CI tests it on Windows, macOS and Linux |
-| Hundreds of rules nobody can audit | Five code files, and what each piece does is in [PERMISOS.md](PERMISOS.md) (Spanish) |
+| Hundreds of rules nobody can audit | Seven code files, and what each piece does is in [PERMISOS.md](PERMISOS.md) (Spanish). Every promise has its test or CI check ([Promises and how they are checked](#promises-and-how-they-are-checked)) |
 | Plugins installed without knowing what they ship | The Auditor shows you, before installing, which hooks, servers and commands a plugin ships and what its code does, without running it |
 
 ## What it protects and what it doesn't
@@ -49,7 +49,7 @@ In Claude Code:
 
 Requirements: Node.js 20 or later on your `PATH`, because the Guardian runs with `node`. The plugin passes `claude plugin validate --strict` with Claude Code 2.1.341 and 2.1.345.
 
-Before installing you can read everything that runs on your machine: `hooks/hooks.json`, the `skills/auditar/SKILL.md` skill and the five files in `scripts/`.
+Before installing you can read everything that runs on your machine: `hooks/hooks.json`, the two skills in `skills/` and the seven files in `scripts/`.
 
 **Updating** from an earlier version: in the desktop app, open Settings → Plugins → Cabrestero → **Update**. From the terminal:
 
@@ -67,7 +67,7 @@ claude plugin uninstall cabrestero@cabrestero
 claude plugin marketplace remove cabrestero   # if you no longer need the marketplace
 ```
 
-Cabrestero writes no files on your machine, so there is nothing else to clean up.
+If you turned on the local log, its file is in the plugin data folder (`~/.claude/plugins/data/cabrestero-cabrestero/`), and Claude Code deletes that folder when you uninstall, unless you use `--keep-data`. Other than that, Cabrestero writes no files on your machine.
 
 To get the warnings in English, turn on the **Mensajes en inglés (English messages)** option in `/config`.
 
@@ -132,8 +132,19 @@ The warning repeats neither your message nor the key. What it cannot do is delet
   - **Revisar claves en lo que Claude escribe** (check keys in what Claude writes, on by default): turn it off if you don't want the key check on files.
   - **Avisar si pegas una clave en el chat** (warn when you paste a key in the chat, on by default): turn it off if you need to send Claude a key.
   - **Mensajes en inglés** (English messages, off by default): the warnings come in English.
+  - **Registro local del Guardián** (Guardian local log, off by default): logs on your machine what the Guardian checked and whether the action ran. See below.
 - **Turn it off for one session:** start Claude Code with the variable `CABRESTERO_GUARDIAN=apagado`.
 - **Turn it off completely:** disable the plugin in `/plugin`.
+
+### Local log (optional)
+
+To know how often the Guardian asked you and why, turn on **Registro local del Guardián** in `/config`. From then on it logs on your machine each question, block or stopped message, and whether the action ran afterwards. To see the summary, ask for `/cabrestero:registro`.
+
+- **What it keeps:** the date, the tool, the finding type ("an environment variables file", "a GitHub token"...) and the call id. Nothing else: the format has no field for paths, commands, text, your messages or keys. The exact fields are in [PERMISOS.md](PERMISOS.md#qué-guarda-el-registro-local) (Spanish).
+- **Where:** in one file, `guardian-registro.jsonl`, in the plugin data folder. It only appends lines, with permissions only your user can read, and stops logging at 1 MiB.
+- **What it cannot know:** Claude Code does not tell hooks when you decline a permission, so the summary never says "you declined": a question with no run can be a no, an interruption or a closed session.
+- **What does not change:** the Guardian answers the same with the log on or off, and if it cannot write, it carries on without an error.
+- The summary you ask for with `/cabrestero:registro` enters your conversation with Claude, like any command output. It has only counts, types and dates.
 
 ## The Auditor
 
@@ -193,8 +204,29 @@ And one golden rule: don't paste secrets to Claude in the chat. The Guardian sto
 
 - [PERMISOS.md](PERMISOS.md) says what each piece reads, writes and runs, and [PRIVACIDAD.md](PRIVACIDAD.md) what happens to your data: nothing leaves your machine. Both are in Spanish; PRIVACIDAD.md ends with an English summary.
 - The manifest declares that the plugin connects to no server (`"network": { "hosts": [] }`), and `claude plugin validate` shows it.
-- The Guardian imports no Node module. The Auditor only imports `node:fs` functions that read (never the ones that write), opens every file read-only, and only runs when you ask. CI fails if that changes, if anything that could use the network or start processes shows up, if a skill grants itself permissions without asking, or if a plugin file contains invisible text ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- The Guardian's rules import no Node module. The local log, off by default, is the only file that writes: it only imports `node:fs` functions to create its folder and append lines to its file, never to delete, rename or replace. The Auditor only imports `node:fs` functions that read, opens every file read-only, and only runs when you ask. CI fails if that changes, if anything that could use the network or start processes shows up, if a skill grants itself permissions without asking, or if a plugin file contains invisible text ([verificar-sin-red.mjs](.github/scripts/verificar-sin-red.mjs)).
+- The Auditor run on Cabrestero itself finds 0 high findings, and openly says that the Guardian receives your messages and that the local log writes to disk. A test checks this on every change.
 - Every version notes in the [CHANGELOG](CHANGELOG.md) which permissions changed.
+
+### Promises and how they are checked
+
+Cabrestero only promises what a test or a CI check verifies on every change. If one of these checks fails, the change does not reach `main`.
+
+| Promise | How it is checked |
+| --- | --- |
+| No network use and no other processes | `npm run verificar` looks for any way to use the network or start processes, and the manifest declares `"network": { "hosts": [] }` |
+| The Auditor only reads | `npm run verificar` checks what it imports from `node:fs` and the mode of every `openSync`. Tests check that it follows no links and stays within its limits |
+| The local log only appends to its own file, and is off by default | `npm run verificar` checks its imports and the mode of every `openSync`. Tests check that no file appears without the option, that it follows no links, that permissions are 0600 and that it stops at 1 MiB |
+| The log never stores a path, command, text or key | A test makes the Guardian ask with real-format paths, commands and keys and checks that none of them appear in the file |
+| The Guardian answers the same with or without the log | A test compares its output with the log on and off, and another gives it a folder it cannot write to |
+| No warnings for normal files, commands and text | Tests include the cases that must not warn |
+| Warnings fit in the permission dialog | Tests require 240 characters at most |
+| The Guardian does not crash on odd input | Fuzzing with random input on every change |
+| All plugin code is tested | `npm run cobertura` requires tests to cover 100% of the lines in `scripts/` |
+| Works on Windows, macOS and Linux | CI runs the tests on all three |
+| What is published is what was reviewed | `main` requires a PR with every check green, and each version is signed with Sigstore ([SECURITY.md](SECURITY.md)) |
+
+What is not in this table is not promised. For example, no test can guarantee the Auditor finds everything bad in a plugin, which is why its report says so.
 
 ## Security
 
@@ -206,7 +238,7 @@ To report a vulnerability privately, use [GitHub's private vulnerability reporti
 
 The 2027 plan, in priority order and with what Cabrestero will not do, is in [ROADMAP.md](ROADMAP.md). In short:
 
-- **Guardian:** warn when Claude Code's sandbox is off (today Claude Code does not pass that to hooks, and reading it from your settings would break the rule of not opening files) and keep an optional local log of actions.
+- **Guardian:** warn when Claude Code's sandbox is off (today Claude Code does not pass that to hooks, and reading it from your settings would break the rule of not opening files).
 - **Optional modules:** pull-request workflow, professional repositories, package publishing, tutor mode, and "Made for Colombia".
 
 ## Development

@@ -8,7 +8,7 @@ Instalar Cabrestero no agrega riesgos a tu equipo, y reduce la probabilidad de q
 
 Se sostiene en tres partes:
 
-1. El plugin no puede hacer daño: el Guardián no abre archivos, no escribe en disco, no lanza procesos y no usa la red. El Auditor solo lee los archivos de la carpeta que le pides revisar, sin seguir enlaces, y tampoco escribe, lanza procesos ni usa la red.
+1. El plugin no puede hacer daño: el Guardián no abre archivos, no lanza procesos y no usa la red, y solo escribe en disco si activas el registro local: entonces agrega líneas a un solo archivo de la carpeta de datos del plugin, sin rutas, comandos ni claves. El Auditor solo lee los archivos de la carpeta que le pides revisar, sin seguir enlaces, y tampoco escribe, lanza procesos ni usa la red.
 2. El plugin hace lo que dice: sus reglas están probadas y el fuzzing busca entradas que las rompan.
 3. Lo que se publica es lo que se revisó: los cambios entran por PR a una rama protegida, con revisiones automáticas, y la distribución es por GitHub sobre HTTPS.
 
@@ -39,12 +39,12 @@ Se sostiene en tres partes:
 
 | Principio | Cómo se aplica |
 | --- | --- |
-| Mínimo privilegio | El Guardián no tiene más acceso que su entrada y su salida. El Auditor solo puede leer, y solo corre cuando lo pides. El manifiesto declara que no se conecta a ningún servidor |
-| Valores seguros por defecto | La revisión de claves y la de mensajes vienen encendidas. Ante un hallazgo, la decisión por defecto es preguntar |
+| Mínimo privilegio | El Guardián no tiene más acceso que su entrada y su salida. El registro local, apagado por defecto, solo puede crear su carpeta y agregar líneas a su archivo. El Auditor solo puede leer, y solo corre cuando lo pides. El manifiesto declara que no se conecta a ningún servidor |
+| Valores seguros por defecto | La revisión de claves y la de mensajes vienen encendidas, y el registro local viene apagado. Ante un hallazgo, la decisión por defecto es preguntar |
 | Mediación completa | Cada llamada a las ocho herramientas que pueden tocar secretos y cada mensaje pasan por el Guardián |
-| Economía del mecanismo | Cinco archivos de código y cero dependencias. Se puede leer todo en una tarde |
+| Economía del mecanismo | Siete archivos de código y cero dependencias. Se puede leer todo en una tarde |
 | Diseño abierto | El código es MIT y público, y no depende de nada secreto para funcionar |
-| Separación | La entrada y la salida están solo en `guardian.mjs` y `auditor.mjs`; las reglas son funciones puras |
+| Separación | La entrada y la salida están solo en `guardian.mjs`, `auditor.mjs` y `registro.mjs`; las reglas son funciones puras |
 | Aceptabilidad | Avisos cortos y claros, en español o en inglés, para que nadie apague el plugin por molesto |
 
 Hay un límite que no depende de Cabrestero: si el Guardián falla (por ejemplo, porque Node.js no está instalado), Claude Code deja pasar la acción. Para reducir ese riesgo, el fuzzing comprueba que el Guardián nunca lance una excepción, y el README lo declara.

@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 // Verifica en CI que el código que corre dentro de Claude Code no pueda usar
-// la red, lanzar otros procesos ni escribir en disco.
+// la red ni lanzar otros procesos, y que solo el registro local escriba, y
+// solo agregando líneas a un archivo.
 //
 // Reglas para todo archivo .mjs/.js dentro de scripts/:
 //   1. Solo puede importar archivos del propio plugin (rutas que empiezan con "./").
@@ -12,18 +13,28 @@
 //      (readdirSync, lstatSync, readlinkSync, openSync, fstatSync,
 //      readFileSync, closeSync y las constantes), y node:path. Cada openSync
 //      tiene que abrir en solo lectura (O_RDONLY) y sin banderas de escritura.
+//      La otra excepción es scripts/registro.mjs, el registro local opcional:
+//      puede importar de node:fs solo mkdirSync, openSync, fstatSync,
+//      writeSync, readFileSync, closeSync y las constantes (nada que borre,
+//      renombre o reemplace archivos), y node:path. Cada openSync abre en
+//      solo lectura o para agregar al final (O_APPEND), nunca con O_TRUNC ni
+//      O_RDWR.
 //   2. No puede usar import() dinámico, require(), eval(), new Function() ni
 //      process.binding o process.dlopen.
 //   3. No puede usar fetch, WebSocket, XMLHttpRequest ni EventSource, ni
 //      mencionar direcciones http(s). En scripts/auditor-reglas.mjs esos
 //      nombres son patrones que el Auditor busca en otros plugins, dentro de
 //      expresiones regulares y textos: ahí se revisa el código sin ellos.
-//   4. Los archivos de reglas (todos menos guardian.mjs y auditor.mjs) son
-//      funciones puras: no pueden tocar process, globalThis, Deno ni Bun.
+//   4. Los archivos de reglas (todos menos guardian.mjs, auditor.mjs y
+//      registro.mjs) son funciones puras: no pueden tocar process,
+//      globalThis, Deno ni Bun.
 //
 // Reglas para hooks/hooks.json:
 //   5. Todos los hooks son de tipo "command" (nada de hooks "http").
 //   6. Todos corren "node" con un script de scripts/ del propio plugin.
+//   6b. Los hooks que corren después de una herramienta (PostToolUse y
+//       PostToolUseFailure) van en segundo plano ("async": true): no pueden
+//       demorar ni cambiar lo que hace Claude Code.
 //
 // Reglas para skills/:
 //   7. Ninguna skill corre comandos al cargarse (!`...` o bloques ```!), ni
@@ -107,6 +118,33 @@ export function soloCodigo(fuente) {
   return salida;
 }
 
+/**
+ * Los argumentos de cada llamada a openSync, respetando los paréntesis de
+ * adentro: en openSync(join(a, b), MODO) el modo es MODO, no "b)".
+ */
+function llamadasAOpen(codigo) {
+  const llamadas = [];
+  for (const m of codigo.matchAll(/\bopenSync\s*\(/g)) {
+    const argumentos = [];
+    let actual = '';
+    let nivel = 0;
+    for (let i = m.index + m[0].length; i < codigo.length; i++) {
+      const c = codigo[i];
+      if (c === '(' || c === '[' || c === '{') nivel++;
+      if ((c === ')' || c === ']' || c === '}') && nivel-- === 0) break;
+      if (c === ',' && nivel === 0) {
+        argumentos.push(actual.trim());
+        actual = '';
+      } else {
+        actual += c;
+      }
+    }
+    argumentos.push(actual.trim());
+    llamadas.push(argumentos);
+  }
+  return llamadas;
+}
+
 const PROHIBIDO = [
   [/\bimport\s*\(/, 'import() dinámico'],
   [/\brequire\s*\(/, 'require()'],
@@ -125,7 +163,12 @@ const GLOBALES = [[/\b(?:process|globalThis|Deno|Bun)\b/, 'process, globalThis, 
 
 const LECTURA_FS = new Set(['readFileSync', 'readdirSync', 'lstatSync', 'readlinkSync', 'openSync', 'fstatSync', 'closeSync', 'constants']);
 const ESCRITURA = /O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|O_EXCL|['"](?:[wa]\+?|r\+|[wa]x\+?)['"]/;
-const CON_PROCESO = new Set(['scripts/guardian.mjs', 'scripts/auditor.mjs']);
+const REGISTRO_FS = new Set(['mkdirSync', 'openSync', 'fstatSync', 'writeSync', 'readFileSync', 'closeSync', 'constants']);
+const CON_PROCESO = new Set(['scripts/guardian.mjs', 'scripts/auditor.mjs', 'scripts/registro.mjs']);
+const CON_FS = new Map([
+  ['scripts/auditor.mjs', LECTURA_FS],
+  ['scripts/registro.mjs', REGISTRO_FS],
+]);
 
 for (const archivo of archivos(join(raiz, 'scripts'))) {
   if (!/\.(m?js|cjs)$/.test(archivo)) continue;
@@ -138,15 +181,16 @@ for (const archivo of archivos(join(raiz, 'scripts'))) {
   for (const m of fuente.matchAll(/^[ \t]*(?:import|export)\b([^'"`;]*?)\bfrom\s*['"]([^'"]+)['"]/gm)) {
     const [, que, modulo] = m;
     if (modulo.startsWith('./')) continue;
-    if (nombre === 'scripts/auditor.mjs' && modulo === 'node:path') continue;
-    if (nombre === 'scripts/auditor.mjs' && modulo === 'node:fs') {
+    if (CON_FS.has(nombre) && modulo === 'node:path') continue;
+    if (CON_FS.has(nombre) && modulo === 'node:fs') {
+      const permitidas = CON_FS.get(nombre);
       const nombres = /^\s*\{([^}]*)\}\s*$/.exec(que);
       if (!nombres) {
-        errores.push(`${nombre}: importa node:fs entero (solo se permiten ${[...LECTURA_FS].join(', ')})`);
+        errores.push(`${nombre}: importa node:fs entero (solo se permiten ${[...permitidas].join(', ')})`);
         continue;
       }
       for (const n of nombres[1].split(',').map((x) => x.trim().split(/\s+as\s+/)[0]).filter(Boolean)) {
-        if (!LECTURA_FS.has(n)) errores.push(`${nombre}: importa ${n} de node:fs (solo se permiten ${[...LECTURA_FS].join(', ')})`);
+        if (!permitidas.has(n)) errores.push(`${nombre}: importa ${n} de node:fs (solo se permiten ${[...permitidas].join(', ')})`);
       }
       continue;
     }
@@ -159,11 +203,21 @@ for (const archivo of archivos(join(raiz, 'scripts'))) {
   // Un openSync del Auditor solo puede abrir para leer.
   if (nombre === 'scripts/auditor.mjs') {
     const banderas = new Map([...fuente.matchAll(/\bconst\s+(\w+)\s*=\s*([^;]+);/g)].map((x) => [x[1], x[2]]));
-    for (const llamada of codigo.matchAll(/\bopenSync\s*\(([^)]*)\)/g)) {
-      const argumentos = llamada[1].split(',').map((x) => x.trim());
+    for (const argumentos of llamadasAOpen(codigo)) {
       const modo = argumentos[1] ?? '';
       const valor = banderas.get(modo) ?? modo;
       if (!/O_RDONLY/.test(valor) || ESCRITURA.test(valor)) errores.push(`${nombre}: openSync con un modo que no es de solo lectura (${modo || 'sin modo'})`);
+    }
+  }
+  // Un openSync del registro solo puede leer o agregar al final.
+  if (nombre === 'scripts/registro.mjs') {
+    const banderas = new Map([...fuente.matchAll(/\bconst\s+(\w+)\s*=\s*([^;]+);/g)].map((x) => [x[1], x[2]]));
+    for (const argumentos of llamadasAOpen(codigo)) {
+      const modo = argumentos[1] ?? '';
+      const valor = banderas.get(modo) ?? modo;
+      const lee = /O_RDONLY/.test(valor) && !ESCRITURA.test(valor);
+      const agrega = /O_WRONLY/.test(valor) && /O_APPEND/.test(valor) && !/O_TRUNC|O_RDWR/.test(valor);
+      if (!lee && !agrega) errores.push(`${nombre}: openSync con un modo que no es de lectura ni de agregar al final (${modo || 'sin modo'})`);
     }
   }
   for (const [regex, que] of PROHIBIDO) {
@@ -189,6 +243,9 @@ for (const [evento, grupos] of Object.entries(config.hooks ?? {})) {
       const donde = `hooks/hooks.json (${evento})`;
       if (hook.type !== 'command') errores.push(`${donde}: hook de tipo "${hook.type}" (solo se permite "command")`);
       if (hook.command !== 'node') errores.push(`${donde}: corre "${hook.command}" (solo se permite "node")`);
+      if ((evento === 'PostToolUse' || evento === 'PostToolUseFailure') && hook.async !== true) {
+        errores.push(`${donde}: corre después de la herramienta sin "async": true (podría demorar la sesión)`);
+      }
       const script = hook.args?.[0] ?? '';
       if (!/^\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/[\w-]+\.mjs$/.test(script)) {
         errores.push(`${donde}: el script "${script}" no está en scripts/ del plugin`);
@@ -222,4 +279,6 @@ if (errores.length > 0) {
   for (const e of errores) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log('OK: el plugin no usa la red ni lanza procesos; solo el Auditor abre archivos, y solo para leerlos.');
+console.log(
+  'OK: el plugin no usa la red ni lanza procesos; el Auditor solo lee, y el registro local solo agrega líneas a su archivo.',
+);
