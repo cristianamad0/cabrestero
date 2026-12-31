@@ -6,6 +6,9 @@
 # (fijadas por SHA) y de la versión de Claude Code que usa el CI.
 # Espera 7 días después de cada versión nueva antes de proponerla, para no
 # instalar un paquete recién publicado que luego resulte comprometido.
+# Todo llega en un solo PR por ecosistema: las acciones de CodeQL (init,
+# analyze y upload-sarif) tienen que subir juntas, porque si quedan en
+# versiones distintas el análisis falla.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -16,6 +19,9 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    groups:
+      acciones:
+        patterns: ['*']
 
   - package-ecosystem: npm
     directory: /.github/validar
@@ -25,3 +31,6 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    groups:
+      validar:
+        patterns: ['*']
